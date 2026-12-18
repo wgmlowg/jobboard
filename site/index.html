@@ -92,7 +92,14 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
 .tabs button{flex:1;min-height:52px;border:0;border-radius:12px;background:none;font-size:17px;font-weight:700;color:#b9c8e6}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .tabs button span{font-size:14px;opacity:.75;margin-left:4px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px}
+.chipbar{display:flex;align-items:center;gap:8px;padding:2px 0 10px}
+.cwrap{position:relative;flex:1;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.cnav{position:absolute;top:0;bottom:0;width:56px;border:0;color:#fff;font-size:26px;font-weight:700;z-index:2;display:flex;align-items:center}
+.cnav.l{left:0;justify-content:flex-start;padding-left:4px;background:linear-gradient(90deg,#0a1a3a 45%,transparent)}
+.cnav.r{right:0;justify-content:flex-end;padding-right:4px;background:linear-gradient(270deg,#0a1a3a 45%,transparent)}
+.cnav span{width:38px;height:38px;border-radius:50%;background:#1e6bff;display:grid;place-items:center;line-height:1}
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid #3a5a9a;background:rgba(255,255,255,.05);color:#fff;font-weight:700;font-size:16px}
 .chip .ic{width:18px;height:18px}
 .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
@@ -104,7 +111,7 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
     <button type="button" data-s="closed" aria-pressed="false">마감<span id="cClosed"></span></button>
     <button type="button" data-s="qna" aria-pressed="false">질문·답변<span id="cQ"></span></button>
   </div>
-  <div class="chips" id="chips" role="group" aria-label="빠른 필터"></div>
+  <div class="chipbar" id="chipBar"><div class="cwrap"><button type="button" class="cnav l" id="cL" aria-label="왼쪽으로 넘기기" hidden><span>‹</span></button><div class="chips" id="chips" role="group" aria-label="빠른 필터"></div><button type="button" class="cnav r" id="cR" aria-label="오른쪽으로 넘기기" hidden><span>›</span></button></div><button type="button" class="chip" id="moreB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>필터 더보기</button></div>
 
 <style>
 .list{display:grid;gap:10px}
@@ -407,7 +414,7 @@ const LOCAL=['서울시설공단','성남도시개발공사','광주환경공단
 const onm=o=>o.replace(/\(주\)|㈜|주식회사|\(재\)|재단법인|\s/g,'');
 const MS=new Map(MEISTER.map(([n,r])=>[onm(n),{n,r:!!r}]));MS.set('안전보건공단',MS.get('한국산업안전보건공단'));
 const msOf=org=>MS.get(onm(org));
-const QUICK=[['전체','all',''],['자동화설비 마이스터고','meister','1'],['정규직','hire','정규직']];
+const QUICK=[['전체','all',''],['자동화설비 마이스터고','meister','1'],['정규직','hire','정규직'],['전기직','job','전기','bolt'],['기계직','job','기계','gear'],['전자·통신','job','전자·통신','wave'],['고졸 가능','edu','고졸 가능','plus']];
 const FF=[['job','직무',['전체','전기','기계','전자·통신','환경·안전','건설','사무']],['edu','학력',['전체','고졸 가능','대졸','대학원']],['hire','고용형태',['전체','정규직','무기계약직','비정규직','채용형 인턴','체험형 인턴']]];
 const init=()=>({mine:false,meister:'전체',status:'open',job:'전체',edu:'전체',hire:'전체',sort:'deadline',q:'',act:[],org:'',page:1,qsel:null,qmode:'thread'});
 let st=init();
@@ -458,17 +465,21 @@ function renderQ(){
 
 const card=p=>{const d=days(p);return `<div class="card"><button type="button" data-id="${p.id}" style="display:contents" aria-label="${esc(p.org)} 공고 열기">${logo(p.org,p.code)}<span><b class="on">${esc(p.org)}</b><span class="tt">${esc(p.title)}</span>${isNew(p)?'<span class="tg nw">새 공고</span>':''}${(m=>m?`<span class="tg ms2">마이스터고${m.r?' · 학교장 추천':''}</span>`:'')(msOf(p.org))}${p.edu.includes('고졸 가능')?'<span class="tg hs">고졸 가능</span>':''}${(()=>{const m=hasSpec()?myMatch(p).length:0;return m?`<span class="tg me">내 가점 ${m}</span>`:p.gTags.length?`<span class="tg gp">가점 ${p.gTags.length}</span>`:''})()}${[...p.jobs.slice(0,2),...p.hire.slice(0,1)].map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</span></button><span class="side"><span class="due">${ic('cal')}<span>~ ${fmt(p.end)}<small class="${d<=3&&d>=0?'soon':''}">${dday(p)}${p.region?' · '+esc(p.region):''}</small></span></span><button type="button" class="go" data-id="${p.id}">공고 보기 ${ic('right')}</button></span></div>`};
 
+function chipNav(){const c=$('chips');if(!c)return;$('cL').hidden=c.scrollLeft<4;$('cR').hidden=c.scrollLeft+c.clientWidth>=c.scrollWidth-4}
 function render(){
   const qna=st.status==='qna';
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.status));
   $('cOpen').textContent=data.filter(isOpen).length;$('cClosed').textContent=data.filter(p=>!isOpen(p)).length;$('cQ').textContent=qs.length;
-  $('chips').hidden=qna;$('listArea').hidden=qna;$('qa').hidden=!qna;
+  $('chipBar').hidden=qna;$('listArea').hidden=qna;$('qa').hidden=!qna;
   const conds=[st.meister==='1'?'마이스터고 기업':'',st.q.trim(),...st.act,st.org,...['job','edu','hire'].filter(k=>st[k]!=='전체').map(k=>st[k])].filter(Boolean);
   $('sum').innerHTML=conds.length?`<b>${esc(conds.join(' · '))}</b>`:'기관명 또는 직무를 검색해보세요!';
   if(qna){renderQ();return}
   const isAll=!conds.length;
-  $('chips').innerHTML=QUICK.map(([l,k,v,i])=>`<button type="button" class="chip" data-quick="${k}" data-v="${v}" aria-pressed="${k==='all'?isAll:st[k]===v}">${l}${i?ic(i):''}</button>`).join('')
-   +`<button type="button" class="chip mine" id="specB">${ic('plus')}내 스펙 ${hasSpec()?specN():''}</button><button type="button" class="chip mine" id="mineB" aria-pressed="${st.mine}">내 가점 있는 공고</button><button type="button" class="chip" id="moreB">${ic('sliders')}필터 더보기</button>`;
+  const qb=([l,k,v,i])=>`<button type="button" class="chip" data-quick="${k}" data-v="${v}" aria-pressed="${k==='all'?isAll:st[k]===v}">${l}${i?ic(i):''}</button>`;
+  const sx=$('chips').scrollLeft;
+  $('chips').innerHTML=QUICK.slice(0,3).map(qb).join('')
+   +`<button type="button" class="chip mine" id="specB">${ic('plus')}내 스펙 ${hasSpec()?specN():''}</button><button type="button" class="chip mine" id="mineB" aria-pressed="${st.mine}">내 가점 있는 공고</button>`+QUICK.slice(3).map(qb).join('')+`<button type="button" class="chip sel" id="sortR">${ic('sort')}${st.sort==='latest'?'최신 등록순':'마감 임박순'}</button>`;
+  $('chips').scrollLeft=sx;requestAnimationFrame(chipNav);
   const list=sorted(data.filter(match));
   if(st.meister==='1'){const have=new Set(data.filter(p=>(st.status==='open'?isOpen(p):!isOpen(p))&&msOf(p.org)).map(p=>msOf(p.org).n));$('msNote').innerHTML=`<div class="ms"><b>자동화설비 마이스터고 대상 ${MEISTER.length}곳</b> · 파란색은 지금 공고가 있는 곳 ${MEISTER.map(([n,r])=>`<span class="${have.has(n)?'on':''}">${esc(n)}${r?' (학교장 추천)':''}</span>`).join('')}<small style="width:100%;color:#8fa3c8">${LOCAL.join('·')}은(는) 지방공기업이라 이 채용 정보(잡알리오)에 올라오지 않아요. 기관 홈페이지에서 확인하세요.</small></div>`}else $('msNote').innerHTML='';
   const pages=Math.max(1,Math.ceil(list.length/SIZE));
@@ -586,7 +597,8 @@ document.body.addEventListener('click',e=>{
   if(b.id==='mineB'){if(!hasSpec()){renderSpec();$('spOv').hidden=false;return}st.mine=!st.mine;st.page=1;render();return}
   if(d.s){st.status=d.s;st.page=1;if(d.s==='qna')loadQ()}
   else if(d.quick){if(d.quick==='all'){const s=st.status,so=st.sort;st=init();st.status=s;st.sort=so}else{st[d.quick]=st[d.quick]===d.v?'전체':d.v}st.page=1}
-  else if(b.id==='sortB'){st.sort=st.sort==='latest'?'deadline':'latest';st.page=1}
+  else if(b.id==='cL'||b.id==='cR'){const c=$('chips');c.scrollLeft+=(b.id==='cR'?1:-1)*c.clientWidth*.7;return}
+  else if(b.id==='sortB'||b.id==='sortR'){st.sort=st.sort==='latest'?'deadline':'latest';st.page=1}
   else if(b.id==='moreB'||b.id==='openS'){$('srOv').hidden=false;$('q').value=st.q;$('q').focus();return}
   else if(d.k){st[d.k]=d.v;st.page=1}
   else if(d.p){st.page=+d.p;$('board').scrollIntoView({behavior:'smooth'})}
@@ -644,5 +656,6 @@ render();load();setInterval(load,10*60000);loadQ();setInterval(()=>{if(!document
 fetch('logos/index.json').then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a)&&a.length){LOGOS=new Set(a.map(String));render();extras()}}).catch(()=>{});
 }
 </script>
+<script>document.getElementById('chips').addEventListener('scroll',()=>chipNav(),{passive:true});addEventListener('resize',()=>chipNav());</script>
 </body>
 </html>
