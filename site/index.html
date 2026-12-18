@@ -504,7 +504,7 @@ function cbox(p){
   const J={y:'<span class="y">✔ 해당</span>',u:'<span class="u">△ 상위 자격</span>',n:'<span class="n">–</span>'};
   const tab=rows.length?`<details class="cdet"${hit?'':' open'}><summary>공고문에 적힌 그대로 보기 (${rows.length}개 항목)</summary><table class="ctab"><thead><tr><th>자격증</th><th>가점</th>${hasSpec()?'<th>나</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}${r.note?`<br><small style="color:var(--sub)">${esc(r.note)}</small>`:''}</td><td class="m">${esc(r.pts||'공고 확인')}</td>${hasSpec()?`<td class="m">${J[r.j[0]]}${r.j[1]?`<br><small style="color:var(--sub);font-weight:500">${esc(r.j[1])}</small>`:''}</td>`:''}</tr>`).join('')}</tbody></table></details>`:'';
   const rule=(cv&&cv.rule)||(p.ai&&p.ai.certRule);
-  return `<div class="cbox"><h3>자격증 가점 ${src}</h3><div class="cmax"><span>이 공고 최대 <b>${esc(String(mx).replace(/^(자격증\s*)?(가점\s*)?(최대\s*)?/,''))}</b></span><span>우리 학과 자격증 <b>${hit}개</b> 해당</span></div>${msg}${grid}${tab}
+  return `<div class="cbox"><h3>자격증 가점 ${src}</h3><div class="cmax"><span>${rows.length?'이 공고 최대':'자격증 가점'} <b>${esc(String(mx).replace(/^(자격증\s*)?(가점\s*)?(최대\s*)?/,''))}</b></span><span>우리 학과 자격증 <b>${hit}개</b> 해당</span></div>${msg}${grid}${tab}
   ${rule?`<p class="warn"><b>인정 규칙</b> ${esc(rule)}</p>`:''}
   ${T.some(x=>x.b&&x.b.k==='u')?'<p class="warn">? 표시: 공고에 기능사만 적혀 있어서, 산업기사로 이 가점을 받을 수 있는지는 원문에서 "이상"이라는 말이 있는지 확인하세요.</p>':''}
   <p class="warn">${hasSpec()?'진한 테두리는 내가 가진 자격증이에요. ':''}점수는 한 자격증 기준이에요. 여러 개를 합쳐 주는지는 인정 규칙과 원문을 확인하세요.</p></div>`;
