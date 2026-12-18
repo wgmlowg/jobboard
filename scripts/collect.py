@@ -356,15 +356,54 @@ def add_ai(items):
     print(f"AI 정리: 재사용 {done}건, 새로 {new}건, 남은 {left}건(다음 실행 때 이어서)")
 
 
+def merge_cv(items):
+    """Claude가 공고문을 직접 읽고 확인한 내용(site/cv.json)이 있으면 붙임"""
+    try:
+        with open(os.path.join(os.path.dirname(OUT), "cv.json"), encoding="utf-8") as f:
+            cv = json.load(f)
+    except FileNotFoundError:
+        return
+    for it in items:
+        if str(it.get("id")) in cv and isinstance(cv[str(it["id"])], dict):
+            it["cv"] = cv[str(it["id"])]
+
+
+def keep_old(why):
+    """공고 API가 안 될 때: 직전 데이터를 그대로 두고 사이트 화면 수정은 배포되게 함"""
+    print(f"::warning::{why} → 직전 공고 데이터를 그대로 쓰고 사이트만 다시 배포합니다.")
+    old = None
+    url = os.environ.get("SITE_URL", "").strip()
+    if url:
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                old = json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            print(f"배포된 데이터도 못 불러옴: {e}")
+    if not old or not old.get("items"):
+        try:
+            with open(OUT, encoding="utf-8") as f:
+                old = json.load(f)
+        except Exception:
+            sys.exit("직전 데이터도 없어서 배포를 멈춥니다.")
+    merge_cv(old["items"])
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(old, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"직전 데이터 {len(old['items'])}건(갱신 {old.get('updated')})으로 배포")
+    sys.exit(0)
+
+
 def main():
     key = os.environ.get("ALIO_KEY", "").strip()
     if not key:
         sys.exit("ALIO_KEY 환경변수가 비어 있습니다.")
     seen, items, total, page = set(), [], None, 1
     while True:
-        j = fetch_page(key, page)
+        try:
+            j = fetch_page(key, page)
+        except Exception as e:
+            keep_old(f"공고 API 연결 실패({type(e).__name__})")
         if "result" not in j:
-            sys.exit(f"API 오류: {j.get('resultMsg') or j}")
+            keep_old(f"API 오류: {j.get('resultMsg') or j}")
         total = j.get("totalCount", 0)
         rows = j.get("result") or []
         for x in rows:
@@ -378,7 +417,7 @@ def main():
             break
         page += 1
     if not items:
-        sys.exit("받은 공고가 0건이라 기존 데이터를 그대로 둡니다.")
+        keep_old("받은 공고가 0건")
     add_ai(items)
     # 진행 중 목록에서 빠진 공고 중 최근 CLOSED_DAYS일 안에 마감된 것은 마감 탭에 남김
     cut = (datetime.now(KST) - timedelta(days=CLOSED_DAYS)).strftime("%Y%m%d")
@@ -387,15 +426,7 @@ def main():
     kept = [it for it in PREV_ITEMS if it.get("id") not in have and cut <= str(it.get("end", "")) < today]
     items.extend(kept)
     print(f"마감 공고 {len(kept)}건을 마감 탭에 남김 (최근 {CLOSED_DAYS}일)")
-    # Claude가 공고문을 직접 읽고 확인한 내용(site/cv.json)이 있으면 붙임
-    try:
-        with open(os.path.join(os.path.dirname(OUT), "cv.json"), encoding="utf-8") as f:
-            cv = json.load(f)
-        for it in items:
-            if str(it["id"]) in cv:
-                it["cv"] = cv[str(it["id"])]
-    except FileNotFoundError:
-        pass
+    merge_cv(items)
     for it in items:
         it.pop("_raw", None)
     data = {"updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "total": total, "items": items}
