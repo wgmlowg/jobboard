@@ -153,6 +153,17 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
 .ctab th{background:#e3f4ea;font-size:13px;color:#2b5a3f}
 .ctab td.m{white-space:nowrap;font-weight:700}
 .ctab .y{color:#0b7a46}.ctab .u{color:#b06a00}.ctab .n{color:#9aa6b8}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:0 0 10px}
+.cp{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #d9e6de;border-radius:12px;padding:9px 12px;font-size:15px;font-weight:700;color:#8b97a8}
+.cp b{white-space:nowrap;font-size:15px}
+.cp.y{color:var(--ink);border-color:#7fd1a6}.cp.y b{color:#0b7a46}
+.cp.u{color:var(--ink);border-color:#f0c77a;background:#fffaf0}.cp.u b{color:#b06a00}
+.cp.me{box-shadow:0 0 0 2px #0b7a46 inset}
+.cp small{display:block;font-weight:500;font-size:12px;color:#b06a00}
+.cdet{margin:0 0 6px}.cdet summary{cursor:pointer;font-weight:700;font-size:15px;color:#2b5a3f;padding:8px 0;min-height:40px}
+.ms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(255,255,255,.06);border:1px solid #2f4d86;border-radius:14px;padding:10px 14px;margin:0 0 12px;color:#cfe0ff;font-size:14px}
+.ms b{color:#fff}.ms span{background:rgba(255,255,255,.08);border-radius:999px;padding:3px 10px}.ms span.on{background:#1e6bff;color:#fff}
+.tg.ms2{background:#fff3d6;color:#8a5a00}
 .spec .chip{background:#fff;color:var(--ink);border-color:#c9d4e6}
 .spec .chip[aria-pressed=true]{background:#0b7a46;color:#fff;border-color:#0b7a46}
 .chip.mine{border-color:#3ddc97}
@@ -173,6 +184,7 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
 .note{font-size:13px;color:#8fa3c8;margin:10px 2px 0}
 </style>
   <div id="listArea">
+    <div id="msNote"></div>
     <div class="list" id="list"></div>
     <div class="pg" id="pg"></div>
   </div>
@@ -362,10 +374,15 @@ function judge(name,note=''){
     if(!fieldOK)continue;
     if(q.l===pp.l)return ['y',u];
     if(q.l>pp.l&&!pp.g)return up?['y',u+' (상위 자격)']:['u',u];
-    if(q.l>pp.l&&pp.g&&up)return ['y',u];}
+    if(q.l>pp.l&&pp.g)return ['u',u];}
   if(!pp)for(const u of myLics()){if(norm(n).includes(norm(u)))return ['y',u]}
   return ['n'];
 }
+/* 우리 학과 자격증: 공고의 가점 항목에 하나씩 대어 보고 받을 점수를 보여줌 */
+const TARGETS=[...LIC1.map(n=>({n,s:{lic:[n]}})),...LIC2.map(n=>({n,s:{lic:[n]}})),{n:'컴활 1급',s:{comp:1}},{n:'컴활 2급',s:{comp:2}},{n:'한국사 1급',s:{hist:1}},{n:'한국사 3급',s:{hist:3}}];
+const TN={'신재생에너지발전설비기능사(태양광)':'신재생기능사(태양광)','반도체장비유지보수기능사':'반도체장비기능사','생산자동화산업기사':'생산자동화산업기사'};
+const mineT=t=>t.s.lic?spec.lic.includes(t.s.lic[0]):t.s.comp?spec.comp&&spec.comp<=t.s.comp:t.s.hist?spec.hist&&spec.hist<=t.s.hist:false;
+function forT(rows,t){const keep=spec;spec={...blank(),...t.s};let b=null;try{for(const r of rows){const j=judge(r.name,r.note);if(j[0]==='n')continue;const v=ptVal(r.pts),c={k:j[0],pts:r.pts||'공고 확인',v:v?v.v:-1};if(!b||(c.k==='y'&&b.k!=='y')||(c.k===b.k&&c.v>b.v))b=c}}finally{spec=keep}return b}
 const certRows=p=>(p.cv&&!p.cv.unread?p.cv.certs:p.ai&&p.ai.certs&&p.ai.certs.length?p.ai.certs:p.cp).map(c=>({name:c.name,pts:c.pts||'',note:c.note||'',j:judge(c.name,c.note||'')}));
 const ptVal=s=>{const m=(s||'').match(/(\d+(?:\.\d+)?)\s*(%|점)/);return m?{v:+m[1],u:m[2]}:null};
 const best=rows=>{let b=null;for(const r of rows){const v=ptVal(r.pts);if(v&&(!b||v.v>b.v))b={...v,name:r.name}}return b};
@@ -384,16 +401,22 @@ const PAL=['#1e6bff','#0f8a6a','#d0532c','#6b4fa0','#0d6ea8','#b03f66','#3c7d3a'
 const logo=(org,code)=>{if(code&&LOGOS.has(code))return `<span class="logo"><img src="logos/${esc(code)}.png" alt="${esc(org)} 로고"></span>`;let t=SHORT[org];if(!t){t=org.replace(/\(주\)|\(재\)|㈜|재단법인|주식회사|학교법인|^한국|^국립|^대한/g,'').trim().slice(0,2)}let h=0;for(const ch of org)h=(h*31+ch.charCodeAt(0))%997;return `<span class="logo"><span class="bd" style="background:${PAL[h%PAL.length]}" aria-hidden="true">${t}</span></span>`};
 
 /* 상태 */
-const QUICK=[['전체','all',''],['전기직','job','전기','bolt'],['기계직','job','기계','gear'],['전자·통신','job','전자·통신','wave'],['고졸 가능','edu','고졸 가능','plus']];
+/* 자동화설비 마이스터고 대상 기업 (학교 자료 4장 합침). r: 학교장 추천 가능 */
+const MEISTER=[['한국전력공사'],['한국전력기술'],['한전KPS'],['한전MCS'],['한전원자력연료'],['한국수력원자력',1],['한국중부발전'],['한국동서발전'],['한국서부발전'],['한국남동발전'],['한국남부발전'],['한국석유공사'],['한국전기안전공사'],['한국가스공사'],['한국가스기술공사'],['한국가스안전공사'],['한국철도공사',1],['한국도로공사'],['한국수자원공사'],['한국토지주택공사'],['한국농어촌공사'],['주택도시보증공사',1],['한국산업안전보건공단'],['한국지역난방공사'],['한국에너지공단'],['한국조폐공사'],['한국산업인력공단'],['한국체육산업개발'],['서울시설공단'],['인천항만공사'],['성남도시개발공사'],['광주환경공단',1],['전주시설공단']];
+const LOCAL=['서울시설공단','성남도시개발공사','광주환경공단','전주시설공단'];
+const onm=o=>o.replace(/\(주\)|㈜|주식회사|\(재\)|재단법인|\s/g,'');
+const MS=new Map(MEISTER.map(([n,r])=>[onm(n),{n,r:!!r}]));MS.set('안전보건공단',MS.get('한국산업안전보건공단'));
+const msOf=org=>MS.get(onm(org));
+const QUICK=[['전체','all',''],['자동화설비 마이스터고','meister','1','plus'],['전기직','job','전기','bolt'],['기계직','job','기계','gear'],['전자·통신','job','전자·통신','wave'],['고졸 가능','edu','고졸 가능','plus']];
 const FF=[['job','직무',['전체','전기','기계','전자·통신','환경·안전','건설','사무']],['edu','학력',['전체','고졸 가능','대졸','대학원']],['hire','고용형태',['전체','정규직','무기계약직','비정규직','채용형 인턴','체험형 인턴']]];
-const init=()=>({mine:false,status:'open',job:'전체',edu:'전체',hire:'전체',sort:'deadline',q:'',act:[],org:'',page:1,qsel:null,qmode:'thread'});
+const init=()=>({mine:false,meister:'전체',status:'open',job:'전체',edu:'전체',hire:'전체',sort:'deadline',q:'',act:[],org:'',page:1,qsel:null,qmode:'thread'});
 let st=init();
 const SIZE=6,KEY='jb-kw';
 let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||'[]').filter(x=>typeof x==='string')}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
 const txt=p=>[p.title,p.org,p.region,...p.jobs,...p.edu,...p.hire].join(' ').toLowerCase();
 const allIn=(p,s)=>{const t=txt(p);return s.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.includes(w))};
-const match=p=>(!st.mine||myMatch(p).length>0)&&(st.status==='open'?isOpen(p):!isOpen(p))&&allIn(p,st.q)&&(!st.act.length||st.act.some(k=>allIn(p,k)))&&(!st.org||p.org===st.org)&&(st.job==='전체'||p.jobs.includes(st.job))&&(st.edu==='전체'||p.edu.includes(st.edu))&&(st.hire==='전체'||p.hire.includes(st.hire));
+const match=p=>(!st.mine||myMatch(p).length>0)&&(st.meister!=='1'||!!msOf(p.org))&&(st.status==='open'?isOpen(p):!isOpen(p))&&allIn(p,st.q)&&(!st.act.length||st.act.some(k=>allIn(p,k)))&&(!st.org||p.org===st.org)&&(st.job==='전체'||p.jobs.includes(st.job))&&(st.edu==='전체'||p.edu.includes(st.edu))&&(st.hire==='전체'||p.hire.includes(st.hire));
 const sorted=l=>l.sort(st.sort==='latest'?(a,b)=>b.start-a.start||b.id-a.id:(a,b)=>st.status==='open'?a.end-b.end||b.id-a.id:b.end-a.end);
 
 /* 질문·답변 */
@@ -433,20 +456,21 @@ function renderQ(){
    :'<p class="hint">왼쪽에서 질문을 누르세요.</p>';
 }
 
-const card=p=>{const d=days(p);return `<div class="card"><button type="button" data-id="${p.id}" style="display:contents" aria-label="${esc(p.org)} 공고 열기">${logo(p.org,p.code)}<span><b class="on">${esc(p.org)}</b><span class="tt">${esc(p.title)}</span>${isNew(p)?'<span class="tg nw">새 공고</span>':''}${p.edu.includes('고졸 가능')?'<span class="tg hs">고졸 가능</span>':''}${(()=>{const m=hasSpec()?myMatch(p).length:0;return m?`<span class="tg me">내 가점 ${m}</span>`:p.gTags.length?`<span class="tg gp">가점 ${p.gTags.length}</span>`:''})()}${[...p.jobs.slice(0,2),...p.hire.slice(0,1)].map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</span></button><span class="side"><span class="due">${ic('cal')}<span>~ ${fmt(p.end)}<small class="${d<=3&&d>=0?'soon':''}">${dday(p)}${p.region?' · '+esc(p.region):''}</small></span></span><button type="button" class="go" data-id="${p.id}">공고 보기 ${ic('right')}</button></span></div>`};
+const card=p=>{const d=days(p);return `<div class="card"><button type="button" data-id="${p.id}" style="display:contents" aria-label="${esc(p.org)} 공고 열기">${logo(p.org,p.code)}<span><b class="on">${esc(p.org)}</b><span class="tt">${esc(p.title)}</span>${isNew(p)?'<span class="tg nw">새 공고</span>':''}${(m=>m?`<span class="tg ms2">마이스터고${m.r?' · 학교장 추천':''}</span>`:'')(msOf(p.org))}${p.edu.includes('고졸 가능')?'<span class="tg hs">고졸 가능</span>':''}${(()=>{const m=hasSpec()?myMatch(p).length:0;return m?`<span class="tg me">내 가점 ${m}</span>`:p.gTags.length?`<span class="tg gp">가점 ${p.gTags.length}</span>`:''})()}${[...p.jobs.slice(0,2),...p.hire.slice(0,1)].map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</span></button><span class="side"><span class="due">${ic('cal')}<span>~ ${fmt(p.end)}<small class="${d<=3&&d>=0?'soon':''}">${dday(p)}${p.region?' · '+esc(p.region):''}</small></span></span><button type="button" class="go" data-id="${p.id}">공고 보기 ${ic('right')}</button></span></div>`};
 
 function render(){
   const qna=st.status==='qna';
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.status));
   $('cOpen').textContent=data.filter(isOpen).length;$('cClosed').textContent=data.filter(p=>!isOpen(p)).length;$('cQ').textContent=qs.length;
   $('chips').hidden=qna;$('listArea').hidden=qna;$('qa').hidden=!qna;
-  const conds=[st.q.trim(),...st.act,st.org,...['job','edu','hire'].filter(k=>st[k]!=='전체').map(k=>st[k])].filter(Boolean);
+  const conds=[st.meister==='1'?'마이스터고 기업':'',st.q.trim(),...st.act,st.org,...['job','edu','hire'].filter(k=>st[k]!=='전체').map(k=>st[k])].filter(Boolean);
   $('sum').innerHTML=conds.length?`<b>${esc(conds.join(' · '))}</b>`:'기관명 또는 직무를 검색해보세요!';
   if(qna){renderQ();return}
   const isAll=!conds.length;
   $('chips').innerHTML=QUICK.map(([l,k,v,i])=>`<button type="button" class="chip" data-quick="${k}" data-v="${v}" aria-pressed="${k==='all'?isAll:st[k]===v}">${l}${i?ic(i):''}</button>`).join('')
    +(hasSpec()?`<button type="button" class="chip mine" id="mineB" aria-pressed="${st.mine}">내 가점 있는 공고</button>`:'')+`<button type="button" class="chip mine" id="specB">${ic('plus')}내 스펙 ${hasSpec()?specN():''}</button><button type="button" class="chip sel" id="sortB">${ic('sort')}${st.sort==='latest'?'최신 등록순':'마감 임박순'}</button><button type="button" class="chip" id="moreB">${ic('sliders')}필터 더보기</button>`;
   const list=sorted(data.filter(match));
+  if(st.meister==='1'){const have=new Set(data.filter(p=>(st.status==='open'?isOpen(p):!isOpen(p))&&msOf(p.org)).map(p=>msOf(p.org).n));$('msNote').innerHTML=`<div class="ms"><b>자동화설비 마이스터고 대상 ${MEISTER.length}곳</b> · 파란색은 지금 공고가 있는 곳 ${MEISTER.map(([n,r])=>`<span class="${have.has(n)?'on':''}">${esc(n)}${r?' (학교장 추천)':''}</span>`).join('')}<small style="width:100%;color:#8fa3c8">${LOCAL.join('·')}은(는) 지방공기업이라 이 채용 정보(잡알리오)에 올라오지 않아요. 기관 홈페이지에서 확인하세요.</small></div>`}else $('msNote').innerHTML='';
   const pages=Math.max(1,Math.ceil(list.length/SIZE));
   if(st.page>pages)st.page=pages;
   const view=list.slice((st.page-1)*SIZE,st.page*SIZE);
@@ -471,18 +495,19 @@ function rbox(p){const r=(p.cv&&p.cv.req)||(p.ai&&p.ai.req&&p.ai.req.length&&p.a
   return `<div class="gbox" style="background:#f4f7fc;border-color:#d5def0"><h3>필수 자격요건</h3><ul style="color:var(--ink)">${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
 function cbox(p){
   const rows=certRows(p),cv=p.cv&&!p.cv.unread?p.cv:null;
-  const src=cv?'<span class="tg me">Claude가 공고문 확인 · 12.15</span>':p.ai&&p.ai.certs?'<span class="tg gp">Gemini 정리</span>':'<span class="tg">요약 글에서 찾음</span>';
+  const src=cv?'<span class="tg me">Claude가 공고문 확인</span>':p.ai&&p.ai.certs?'<span class="tg gp">Gemini 정리</span>':'<span class="tg">요약 글에서 찾음</span>';
   if(p.cv&&p.cv.unread&&!rows.length)return `<div class="cbox"><h3>자격증 가점</h3><p class="hint" style="margin:0">첨부 공고문을 자동으로 읽지 못했어요(그림 파일 등). 원문 공고문에서 확인해 주세요.</p></div>`;
-  if(cv&&!rows.length)return `<div class="cbox"><h3>자격증 가점 ${src}</h3><p style="margin:0;font-weight:700">${esc(cv.none||'자격증 가점 없음')}</p>${cv.rule?`<p class="warn"><b>규칙</b> ${esc(cv.rule)}</p>`:''}</div>`;
-  if(!rows.length&&!(p.ai&&p.ai.certMax))return `<div class="cbox"><h3>자격증 가점 ${src}</h3><p style="margin:0;font-weight:700">${p.ai?'공고문에 자격증 가점이 적혀 있지 않아요.':'공고 요약에는 자격증 가점 내용이 없어요.'}</p><p class="warn">${p.ai?'':'AI가 첨부 공고문을 읽어 정리하면 이 칸이 채워져요(30분마다 조금씩). '}${p.gTags.includes('자격증')?'우대 대상에 "자격증"이 있으니 ':''}정확한 내용은 원문 공고문에서 확인하세요.</p></div>`;
-  const mx=cv&&cv.max?cv.max:p.ai&&p.ai.certMax?p.ai.certMax:(best(rows)?`가장 큰 항목 ${best(rows).v}${best(rows).u}`:'점수 미기재');
-  const mine=rows.filter(r=>r.j[0]!=='n'),mb=best(mine);
+  const mx=cv&&cv.max?cv.max:p.ai&&p.ai.certMax?p.ai.certMax:rows.length?(best(rows)?`${best(rows).v}${best(rows).u}`:'점수 미기재'):'가점 없음';
+  const T=TARGETS.map(t=>({t,b:rows.length?forT(rows,t):null})),hit=T.filter(x=>x.b).length;
+  const grid=`<div class="cgrid">${T.map(({t,b})=>`<div class="cp ${b?b.k:''}${mineT(t)?' me':''}"><span>${esc(TN[t.n]||t.n)}${b&&b.k==='u'?'<small>상위 자격 · 인정 여부 확인</small>':''}</span><b>${b?esc(b.pts)+(b.k==='u'?'?':''):'–'}</b></div>`).join('')}</div>`;
+  const msg=!rows.length?`<p style="margin:0 0 8px;font-weight:700">${cv?esc(cv.none||'이 공고는 자격증 가점이 없어요.'):p.ai?'공고문에 자격증 가점이 적혀 있지 않아요.':'아직 공고문을 확인하지 못했어요. 원문 공고문에서 확인하세요.'}</p>`:hit?'':`<p style="margin:0 0 8px;font-weight:700">우리 학과 자격증은 이 공고 가점 항목에 없어요. 아래 원문 기준 항목을 보세요.</p>`;
   const J={y:'<span class="y">✔ 해당</span>',u:'<span class="u">△ 상위 자격</span>',n:'<span class="n">–</span>'};
-  return `<div class="cbox"><h3>자격증 가점 ${src}</h3><div class="cmax"><span>이 공고 최대 <b>${esc(mx)}</b></span>${hasSpec()?`<span>내 자격증 <b>${mine.length?(mb?mb.v+mb.u:'해당 '+mine.length+'개'):'해당 없음'}</b></span>`:''}</div>
-  <table class="ctab"><thead><tr><th>자격증</th><th>가점</th>${hasSpec()?'<th>나</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}${r.note?`<br><small style="color:var(--sub)">${esc(r.note)}</small>`:''}</td><td class="m">${esc(r.pts||'공고 확인')}</td>${hasSpec()?`<td class="m">${J[r.j[0]]}${r.j[1]?`<br><small style="color:var(--sub);font-weight:500">${esc(r.j[1])}</small>`:''}</td>`:''}</tr>`).join('')}</tbody></table>
-  ${(cv&&cv.rule)||(p.ai&&p.ai.certRule)?`<p class="warn"><b>인정 규칙</b> ${esc((cv&&cv.rule)||p.ai.certRule)}</p>`:''}
-  ${mine.some(r=>r.j[0]==='u')?'<p class="warn">△ 상위 자격: 같은 분야 산업기사로 기능사 가점을 받을 수 있는지는 공고마다 달라요. "기능사 이상"이라는 말이 있는지 원문에서 확인하세요.</p>':''}
-  <p class="warn">${hasSpec()?'"내 자격증"은 해당하는 항목 중 가장 큰 가점 하나 기준이에요. 여러 개를 합쳐 주는 공고도 있으니 원문을 확인하세요.':'내 스펙에 자격증을 넣으면 내가 받을 수 있는 가점을 표시해요.'}</p></div>`;
+  const tab=rows.length?`<details class="cdet"${hit?'':' open'}><summary>공고문에 적힌 그대로 보기 (${rows.length}개 항목)</summary><table class="ctab"><thead><tr><th>자격증</th><th>가점</th>${hasSpec()?'<th>나</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}${r.note?`<br><small style="color:var(--sub)">${esc(r.note)}</small>`:''}</td><td class="m">${esc(r.pts||'공고 확인')}</td>${hasSpec()?`<td class="m">${J[r.j[0]]}${r.j[1]?`<br><small style="color:var(--sub);font-weight:500">${esc(r.j[1])}</small>`:''}</td>`:''}</tr>`).join('')}</tbody></table></details>`:'';
+  const rule=(cv&&cv.rule)||(p.ai&&p.ai.certRule);
+  return `<div class="cbox"><h3>자격증 가점 ${src}</h3><div class="cmax"><span>이 공고 최대 <b>${esc(String(mx).replace(/^(자격증\s*)?(가점\s*)?(최대\s*)?/,''))}</b></span><span>우리 학과 자격증 <b>${hit}개</b> 해당</span></div>${msg}${grid}${tab}
+  ${rule?`<p class="warn"><b>인정 규칙</b> ${esc(rule)}</p>`:''}
+  ${T.some(x=>x.b&&x.b.k==='u')?'<p class="warn">? 표시: 공고에 기능사만 적혀 있어서, 산업기사로 이 가점을 받을 수 있는지는 원문에서 "이상"이라는 말이 있는지 확인하세요.</p>':''}
+  <p class="warn">${hasSpec()?'진한 테두리는 내가 가진 자격증이에요. ':''}점수는 한 자격증 기준이에요. 여러 개를 합쳐 주는지는 인정 규칙과 원문을 확인하세요.</p></div>`;
 }
 function renderSpec(){
   const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([k,l])=>`<option value="${k}" ${+v===k?'selected':''}>${l}</option>`).join('')}</select>`;
