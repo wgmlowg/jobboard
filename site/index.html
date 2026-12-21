@@ -37,6 +37,7 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
 @media(max-width:760px){nav.top{display:none}.hbtn{margin-left:auto}}
 .hbtn{position:relative;width:48px;height:48px;border-radius:50%;border:0;background:none;display:grid;place-items:center}
 .hbtn .ic{width:28px;height:28px}
+.push-btn{min-height:42px;padding:8px 13px;border:1px solid #7fa8f8;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;white-space:nowrap}.push-btn:disabled{opacity:.65;cursor:default}@media(max-width:760px){.push-btn{font-size:13px;padding:6px 9px;min-height:40px}}
 .hbtn i{position:absolute;top:6px;right:6px;min-width:20px;height:20px;border-radius:10px;background:var(--red);font-style:normal;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px}
 .srch{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border-radius:16px;border:1px solid #3a5a9a;background:rgba(255,255,255,.06);padding:0 18px;color:#b9c8e6;font-size:17px;text-align:left}
 .srch b{color:#fff}
@@ -49,6 +50,7 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
     <span><b>취업지원부</b><small>공기업 취업의 시작,<br>지금 바로 확인하세요</small></span>
   </a>
   <nav class="top" aria-label="메뉴"><a href="#board">채용공고</a><a href="#extras">맞춤 추천</a><button type="button" id="goQ2">질문·답변</button><button type="button" id="specTop">내 스펙</button></nav>
+  <button class="push-btn" id="pushEnable" type="button">🔔 알림 받기</button>
   <button class="hbtn" id="bell" type="button" aria-label="새 공고 보기"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg><i id="bellN"></i></button>
 </header>
 <button class="srch" id="openS" type="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="sum">기관명 또는 직무를 검색해보세요!</span></button>
@@ -655,5 +657,11 @@ fetch('logos/index.json').then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a)
 }
 </script>
 <script>document.getElementById('chips').addEventListener('scroll',()=>chipNav(),{passive:true});addEventListener('resize',()=>chipNav());</script>
+<!-- Firebase Cloud Messaging: 웹 푸시 알림 -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+<script src="notifications.js"></script>
 </body>
 </html>
