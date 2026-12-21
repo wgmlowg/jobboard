@@ -46,7 +46,7 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
 </style>
 <div class="wrap">
 <header>
-  <a class="brand" href="#top" id="top" aria-label="취업지원부 처음으로">
+  <a class="brand" href="./" id="top" aria-label="취업지원부 처음으로 (새로고침)">
     <svg class="mark" viewBox="0 0 58 44" aria-hidden="true"><path d="M3 18l11-10 9 4 6-2 6 2 9-4 11 10-8 9" fill="none" stroke="#7fb0ff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 22l8-6 6 3 9 9c2 2-1 5-3 3l-5-5m2 7-5-5m1 8-4-4m-3 6-8-8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span><b>취업지원부</b><small>공기업 취업의 시작,<br>지금 바로 확인하세요</small></span>
   </a>
@@ -170,7 +170,7 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
 .cp small{display:block;font-weight:500;font-size:12px;color:#b06a00}
 .cdet{margin:0 0 6px}.cdet summary{cursor:pointer;font-weight:700;font-size:15px;color:#2b5a3f;padding:8px 0;min-height:40px}
 .ms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(255,255,255,.06);border:1px solid #2f4d86;border-radius:14px;padding:10px 14px;margin:0 0 12px;color:#cfe0ff;font-size:14px}
-.ms b{color:#fff}.ms span{background:rgba(255,255,255,.08);border-radius:999px;padding:3px 10px}.ms span.on{background:#1e6bff;color:#fff}
+.ms b{color:#fff}.ms span,.ms button{background:rgba(255,255,255,.08);border-radius:999px;padding:3px 10px;color:#cfe0ff;font-size:14px;border:0}.ms button.on{background:#1e6bff;color:#fff;font-weight:700;min-height:36px;padding:6px 14px;cursor:pointer}.ms button.pick{background:#fff;color:#0a1a3a;box-shadow:0 0 0 2px #1e6bff}
 .tg.ms2{background:#fff3d6;color:#8a5a00}
 .spec .chip{background:#fff;color:var(--ink);border-color:#c9d4e6}
 .spec .chip[aria-pressed=true]{background:#0b7a46;color:#fff;border-color:#0b7a46}
@@ -418,14 +418,14 @@ const MS=new Map(MEISTER.map(([n,r])=>[onm(n),{n,r:!!r}]));MS.set('안전보건�
 const msOf=org=>MS.get(onm(org));
 const QUICK=[['전체','all',''],['자동화설비 마이스터고','meister','1'],['정규직','hire','정규직'],['전기직','job','전기','bolt'],['기계직','job','기계','gear'],['전자·통신','job','전자·통신','wave'],['고졸 가능','edu','고졸 가능','plus']];
 const FF=[['job','직무',['전체','전기','기계','전자·통신','환경·안전','건설','사무']],['edu','학력',['전체','고졸 가능','대졸','대학원']],['hire','고용형태',['전체','정규직','무기계약직','비정규직','채용형 인턴','체험형 인턴']]];
-const init=()=>({mine:false,meister:'전체',status:'open',job:'전체',edu:'전체',hire:'전체',sort:'deadline',q:'',act:[],org:'',page:1,qsel:null,qmode:'thread'});
+const init=()=>({mine:false,meister:'전체',msorg:'',status:'open',job:'전체',edu:'전체',hire:'전체',sort:'deadline',q:'',act:[],org:'',page:1,qsel:null,qmode:'thread'});
 let st=init();
 const SIZE=6,KEY='jb-kw';
 let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||'[]').filter(x=>typeof x==='string')}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
 const txt=p=>[p.title,p.org,p.region,...p.jobs,...p.edu,...p.hire].join(' ').toLowerCase();
 const allIn=(p,s)=>{const t=txt(p);return s.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.includes(w))};
-const match=p=>(!st.mine||myMatch(p).length>0)&&(st.meister!=='1'||!!msOf(p.org))&&(st.status==='open'?isOpen(p):!isOpen(p))&&allIn(p,st.q)&&(!st.act.length||st.act.some(k=>allIn(p,k)))&&(!st.org||p.org===st.org)&&(st.job==='전체'||p.jobs.includes(st.job))&&(st.edu==='전체'||p.edu.includes(st.edu))&&(st.hire==='전체'||p.hire.includes(st.hire));
+const match=p=>(!st.mine||myMatch(p).length>0)&&(st.meister!=='1'||(!!msOf(p.org)&&(!st.msorg||msOf(p.org).n===st.msorg)))&&(st.status==='open'?isOpen(p):!isOpen(p))&&allIn(p,st.q)&&(!st.act.length||st.act.some(k=>allIn(p,k)))&&(!st.org||p.org===st.org)&&(st.job==='전체'||p.jobs.includes(st.job))&&(st.edu==='전체'||p.edu.includes(st.edu))&&(st.hire==='전체'||p.hire.includes(st.hire));
 const sorted=l=>l.sort(st.sort==='latest'?(a,b)=>b.start-a.start||b.id-a.id:(a,b)=>st.status==='open'?a.end-b.end||b.id-a.id:b.end-a.end);
 
 /* 질문·답변 */
@@ -473,7 +473,7 @@ function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.status));
   $('cOpen').textContent=data.filter(isOpen).length;$('cClosed').textContent=data.filter(p=>!isOpen(p)).length;$('cQ').textContent=qs.length;
   $('chipBar').hidden=qna;$('listArea').hidden=qna;$('qa').hidden=!qna;
-  const conds=[st.meister==='1'?'마이스터고 기업':'',st.q.trim(),...st.act,st.org,...['job','edu','hire'].filter(k=>st[k]!=='전체').map(k=>st[k])].filter(Boolean);
+  const conds=[st.meister==='1'?(st.msorg||'마이스터고 기업'):'',st.q.trim(),...st.act,st.org,...['job','edu','hire'].filter(k=>st[k]!=='전체').map(k=>st[k])].filter(Boolean);
   $('sum').innerHTML=conds.length?`<b>${esc(conds.join(' · '))}</b>`:'기관명 또는 직무를 검색해보세요!';
   if(qna){renderQ();return}
   const isAll=!conds.length;
@@ -483,7 +483,7 @@ function render(){
    +`<button type="button" class="chip mine" id="specB">${ic('plus')}내 스펙 ${hasSpec()?specN():''}</button><button type="button" class="chip mine" id="mineB" aria-pressed="${st.mine}">내 가점 있는 공고</button>`+QUICK.slice(3).map(qb).join('')+`<button type="button" class="chip sel" id="sortR">${ic('sort')}${st.sort==='latest'?'최신 등록순':'마감 임박순'}</button>`;
   $('chips').scrollLeft=sx;requestAnimationFrame(chipNav);
   const list=sorted(data.filter(match));
-  if(st.meister==='1'){const have=new Set(data.filter(p=>(st.status==='open'?isOpen(p):!isOpen(p))&&msOf(p.org)).map(p=>msOf(p.org).n));$('msNote').innerHTML=`<div class="ms"><b>자동화설비 마이스터고 대상 ${MEISTER.length}곳</b> · 파란색은 지금 공고가 있는 곳 ${MEISTER.map(([n,r])=>`<span class="${have.has(n)?'on':''}">${esc(n)}${r?' (학교장 추천)':''}</span>`).join('')}<small style="width:100%;color:#8fa3c8">${LOCAL.join('·')}은(는) 지방공기업이라 이 채용 정보(잡알리오)에 올라오지 않아요. 기관 홈페이지에서 확인하세요.</small></div>`}else $('msNote').innerHTML='';
+  if(st.meister==='1'){const have=new Set(data.filter(p=>(st.status==='open'?isOpen(p):!isOpen(p))&&msOf(p.org)).map(p=>msOf(p.org).n));$('msNote').innerHTML=`<div class="ms"><b>자동화설비 마이스터고 대상 ${MEISTER.length}곳</b> · 파란색은 지금 공고가 있는 곳이에요. 누르면 그 기업 공고만 보여요. ${MEISTER.map(([n,r])=>{const t=esc(n)+(r?' (학교장 추천)':'');return have.has(n)?`<button type="button" class="on${st.msorg===n?' pick':''}" data-msorg="${esc(n)}" aria-pressed="${st.msorg===n}">${t}${st.msorg===n?' ✕':''}</button>`:`<span>${t}</span>`}).join('')}<small style="width:100%;color:#8fa3c8">${LOCAL.join('·')}은(는) 지방공기업이라 이 채용 정보(잡알리오)에 올라오지 않아요. 기관 홈페이지에서 확인하세요.</small></div>`}else $('msNote').innerHTML='';
   const pages=Math.max(1,Math.ceil(list.length/SIZE));
   if(st.page>pages)st.page=pages;
   const view=list.slice((st.page-1)*SIZE,st.page*SIZE);
@@ -607,6 +607,7 @@ document.body.addEventListener('click',e=>{
   else if(d.kw){const k=d.kw;st.act=st.act.includes(k)?st.act.filter(x=>x!==k):[...st.act,k];st.page=1}
   else if(d.del){saved=saved.filter(x=>x!==d.del);persist()}
   else if(d.sug){st.q=d.sug;$('q').value=d.sug;st.page=1}
+  else if(d.msorg){st.msorg=st.msorg===d.msorg?'':d.msorg;st.page=1}
   else if(d.org){const s=st.status;st=init();st.status='open';st.org=d.org;$('board').scrollIntoView({behavior:'smooth'})}
   else if(d.q){st.qsel=d.q;st.qmode='thread';pend=[]}
   else if(b.id==='ask'){st.qmode='ask';pend=[]}
@@ -636,7 +637,7 @@ let idle,lastAct=Date.now(),BUILD=null,newBuild=false;const arm=()=>{lastAct=Dat
 /* 사이트가 새로 배포되면 아무도 안 만질 때(1분 이상) 저절로 새로고침 */
 async function checkBuild(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v)return;if(BUILD===null)BUILD=v;else if(v!==BUILD)newBuild=true}catch(e){}
   const typing=st.status==='qna'&&st.qmode==='ask';if(newBuild&&!typing&&Date.now()-lastAct>60000)location.reload()}
-window.__jbBuild={get b(){return BUILD},get n(){return newBuild},idle(){lastAct=0},check:checkBuild};checkBuild();setInterval(checkBuild,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkBuild();load()}});
+document.getElementById('top').addEventListener('click',e=>{e.preventDefault();location.href=location.pathname});window.__jbBuild={get b(){return BUILD},get n(){return newBuild},idle(){lastAct=0},check:checkBuild};checkBuild();setInterval(checkBuild,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkBuild();load()}});
 ['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,arm,{passive:true}));arm();
 
 /* 고정 영역 */
