@@ -62,13 +62,25 @@ def main():
         print(f"{len(new_items)} new postings found, but no subscribed devices; saved baseline.")
         return
 
+    # 한 번에 많이 올라오면 알림이 쏟아지지 않게 1개로 묶음
+    notes = []
+    if len(new_items) > 3:
+        orgs = []
+        for item in new_items:
+            o = str(item.get("org") or "").replace("(주)", "").strip()
+            if o and o not in orgs:
+                orgs.append(o)
+        more = f" 외 {len(orgs) - 3}곳" if len(orgs) > 3 else ""
+        notes.append(("new-batch", SITE_URL, f"새 채용공고 {len(new_items)}건", "·".join(orgs[:3]) + more))
+    else:
+        for item in new_items:
+            job_id = str(item.get("id", ""))
+            org = str(item.get("org") or "공공기관")
+            notes.append((job_id, f"{SITE_URL}?job={job_id}", f"새 채용공고 · {org}", str(item.get("title") or "새 채용공고")))
+
     sent = 0
     stale_refs = []
-    for item in new_items:
-        job_id = str(item.get("id", ""))
-        title = str(item.get("title") or "새 채용공고")[:100]
-        org = str(item.get("org") or "공공기관")
-        url = f"{SITE_URL}?job={job_id}"
+    for job_id, url, head, body in notes:
         for offset in range(0, len(tokens), 500):
             batch = tokens[offset:offset + 500]
             message = messaging.MulticastMessage(
@@ -76,8 +88,8 @@ def main():
                 data={
                     "jobId": job_id,
                     "url": url,
-                    "title": f"새 채용공고 · {org}"[:100],
-                    "body": title[:180],
+                    "title": head[:100],
+                    "body": body[:180],
                 },
                 webpush=messaging.WebpushConfig(
                     headers={"Urgency": "high"},
@@ -86,12 +98,10 @@ def main():
             response = messaging.send_each_for_multicast(message)
             sent += response.success_count
             for index, result in enumerate(response.responses):
-                if not result.success:
-                    code = getattr(result.exception, "code", "")
-                    if code in ("messaging/registration-token-not-registered",
-                                "messaging/invalid-registration-token"):
-                        stale_refs.append(batch[index][1])
-        print(f"Posting {job_id}: device delivery attempts complete.")
+                if not result.success and isinstance(
+                        result.exception, (messaging.UnregisteredError, messaging.SenderIdMismatchError)):
+                    stale_refs.append(batch[index][1])
+        print(f"Notification {job_id}: device delivery attempts complete.")
 
     for ref in stale_refs:
         ref.delete()

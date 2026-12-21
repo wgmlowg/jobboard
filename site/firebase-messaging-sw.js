@@ -2,12 +2,12 @@ importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js
 importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js");
 
 firebase.initializeApp({
-  apiKey: "AIzaSyBm358fZ6QG0F5noirexkgqIXE5UjiP8Ss",
+  apiKey: "AIzaSyBm358fZ6QGOF5noirexkqgIXF5UijR8Ss",
   authDomain: "jobboard-notification-49405.firebaseapp.com",
   projectId: "jobboard-notification-49405",
   storageBucket: "jobboard-notification-49405.firebasestorage.app",
   messagingSenderId: "346615742223",
-  appId: "1:346615742223:web:92d069b0323afe6ef887a",
+  appId: "1:346615742223:web:92d069b0323afef6ef887a",
   measurementId: "G-1RQEEB4JFW"
 });
 

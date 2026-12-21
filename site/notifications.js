@@ -25,6 +25,17 @@
   const db = firebase.firestore();
   const messaging = firebase.messaging();
 
+  const toast = (msg) => {
+    const n = document.createElement("div");
+    n.setAttribute("role", "status");
+    n.textContent = msg;
+    Object.assign(n.style, { position:"fixed", zIndex:"99999", left:"16px", right:"16px", top:"90px", maxWidth:"560px", margin:"0 auto", padding:"16px 18px", background:"#fff", color:"#102040", borderRadius:"14px", boxShadow:"0 4px 24px #0006", fontWeight:"700", fontSize:"16px", lineHeight:"1.5" });
+    n.addEventListener("click", () => n.remove());
+    document.body.appendChild(n);
+    setTimeout(() => n.remove(), 9000);
+  };
+  const BLOCKED = "이 브라우저에서 알림이 '차단'돼 있어요. 주소창 왼쪽 자물쇠(또는 ⓘ) → 권한(사이트 설정) → 알림을 '허용'으로 바꾼 뒤 새로고침하고 다시 눌러 주세요.";
+
   const setButton = (label, disabled = false) => {
     button.textContent = label;
     button.disabled = disabled;
@@ -34,8 +45,10 @@
     setButton("알림 설정 중…", true);
     try {
       if (!("PushManager" in window)) throw new Error("이 브라우저는 웹 푸시를 지원하지 않아요.");
+      if (Notification.permission === "denied") throw new Error(BLOCKED);
       const permission = await Notification.requestPermission();
-      if (permission !== "granted") throw new Error("브라우저 알림 권한을 허용해야 알림을 받을 수 있어요.");
+      if (permission === "denied") throw new Error(BLOCKED);
+      if (permission !== "granted") throw new Error("알림 허용 창에서 '허용'을 눌러야 알림을 받을 수 있어요.");
 
       const credential = await auth.signInAnonymously();
       const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
@@ -52,7 +65,7 @@
     } catch (error) {
       console.error("Push setup failed:", error);
       setButton("🔔 알림 받기");
-      alert(error.message || "알림 설정에 실패했어요. 브라우저 설정을 확인해 주세요.");
+      toast(error.message || "알림 설정에 실패했어요. 잠시 후 다시 시도해 주세요.");
     }
   }
 
