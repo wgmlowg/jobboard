@@ -20,7 +20,9 @@ messaging.onBackgroundMessage(payload => {
     badge: "./icon-192.png",
     data: payload.data || {},
     tag: payload.data?.jobId || "jobboard-new-job",
-    renotify: false
+    renotify: true,
+    vibrate: [200, 100, 200],
+    timestamp: Date.now()
   };
   self.registration.showNotification(title, options);
 });
