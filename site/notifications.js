@@ -2,15 +2,16 @@
  * Public web config only. Server credentials never belong in this file.
  */
 (() => {
-  const firebaseConfig = {
-    apiKey: "AIzaSyBm358fZ6QG0F5noirexkgqIXE5UjiP8Ss",
-    authDomain: "jobboard-notification-49405.firebaseapp.com",
-    projectId: "jobboard-notification-49405",
-    storageBucket: "jobboard-notification-49405.firebasestorage.app",
-    messagingSenderId: "346615742223",
-    appId: "1:346615742223:web:92d069b0323afe6ef887a",
-    measurementId: "G-1RQEEB4JFW"
-  };
+ const firebaseConfig = {
+  apiKey: "AIzaSyBm358fZ6QGOF5noirexkqgIXF5UijR8Ss",
+  authDomain: "jobboard-notification-49405.firebaseapp.com",
+  projectId: "jobboard-notification-49405",
+  storageBucket: "jobboard-notification-49405.firebasestorage.app",
+  messagingSenderId: "346615742223",
+  appId: "1:346615742223:web:92d069b0323afef6ef887a",
+  measurementId: "G-1RQEEB4JFW"
+};
+  
   const vapidKey = "BG8LRY7En2xVomOVsl0jJU_nuh145HjWKcBf1pdDmwSmBQ6IsuVxXAbJtI0GU-IoIKGXfQU4v_-2oC433rlGtZc";
 
   const button = document.getElementById("pushEnable");
