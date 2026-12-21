@@ -47,7 +47,11 @@
     button.addEventListener("click", () => toast("아이폰·아이패드는 홈 화면에 추가해야 알림을 받을 수 있어요.\n① Safari 아래쪽 공유 버튼(□↑) → '홈 화면에 추가'\n② 홈 화면에 생긴 '취업지원부' 아이콘으로 열기\n③ 거기서 '🔔 알림 받기' 누르기 (iOS 16.4 이상)", 15000));
     return;
   }
-  if (!supported) { setButton("이 브라우저는 알림 미지원", true); return; }
+  if (!supported) {
+    setButton("🔔 알림 받기");
+    button.addEventListener("click", () => toast("지금 연 브라우저는 알림을 받을 수 없어요.\n• 갤럭시: Chrome이나 삼성 인터넷 앱으로 열어 주세요 (비밀 모드·시크릿 창은 안 돼요).\n• 아이폰: Safari로 열고 공유 → '홈 화면에 추가' 한 뒤, 홈 화면 아이콘으로 열어 주세요.\n• 카카오톡·네이버에서 열었다면 '다른 브라우저로 열기'를 눌러 주세요.", 15000));
+    return;
+  }
 
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
