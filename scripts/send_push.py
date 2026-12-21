@@ -73,18 +73,14 @@ def main():
             batch = tokens[offset:offset + 500]
             message = messaging.MulticastMessage(
                 tokens=[token for token, _ in batch],
-                notification=messaging.Notification(
-                    title=f"새 채용공고 · {org}"[:100],
-                    body=title[:180],
-                ),
-                data={"jobId": job_id, "url": url},
+                data={
+                    "jobId": job_id,
+                    "url": url,
+                    "title": f"새 채용공고 · {org}"[:100],
+                    "body": title[:180],
+                },
                 webpush=messaging.WebpushConfig(
                     headers={"Urgency": "high"},
-                    notification=messaging.WebpushNotification(
-                        icon=f"{SITE_URL}icon-192.png",
-                        tag=f"jobboard-{job_id}",
-                        renotify=False,
-                    ),
                 ),
             )
             response = messaging.send_each_for_multicast(message)
