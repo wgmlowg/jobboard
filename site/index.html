@@ -645,11 +645,13 @@ function extras(){
   $('og').innerHTML=top.map(([o,n])=>`<button type="button" data-org="${esc(o)}">${logo(o,(data.find(p=>p.org===o)||{}).code)}<span>${n}건</span></button>`).join('');
 }
 
+const initialJobId=new URLSearchParams(location.search).get('job');let deepLinkOpened=false;
 async function load(){
   try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
     if(j.updated===UPDATED)return;UPDATED=j.updated;data=j.items.map(build);
     $('dataNote').textContent=`청년일자리 채용정보 API · 최근 갱신 ${j.updated}. ${QA_API?'질문·답변은 모든 기기에서 같이 봐요.':'질문·답변은 이 기기에만 저장됩니다.'}`;
     render();extras();
+    if(!deepLinkOpened&&initialJobId){const target=data.find(p=>String(p.id)===initialJobId);if(target){deepLinkOpened=true;openDet(target.id)}}
   }catch(e){if(!data.length)$('dataNote').textContent='공고를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'}
 }
 render();load();setInterval(load,10*60000);loadQ();setInterval(()=>{if(!document.hidden&&!(st.status==='qna'&&st.qmode==='ask'))loadQ()},60000);
