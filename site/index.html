@@ -403,10 +403,11 @@ const dday=p=>{const d=days(p);return d<0?'마감':d===0?'D-day':'D-'+d};
 const isNew=p=>(today-p.start)/864e5<=1&&isOpen(p);
 
 /* 로고: logos/index.json 에 있는 기관코드만 logos/{코드}.png 로 표시, 없으면 이름 배지 */
-let LOGOS=new Set();
+let LOGOS=new Set(),LOGON={};
+const lkey=o=>String(o||'').replace(/\(주\)|㈜|주식회사|\(재\)|재단법인|\s/g,'');
 const SHORT={'한전KPS(주)':'KPS','한전KDN':'KDN','한전MCS(주)':'MCS','한국수자원공사':'수자원','한국토지주택공사':'LH','한국환경공단':'환경<br>공단','국립공원공단':'국립<br>공원','주택관리공단(주)':'주택<br>관리','한국도로공사':'도로<br>공사','학교법인한국폴리텍':'폴리텍','한국조폐공사':'조폐<br>공사','근로복지공단':'근로<br>복지','대한적십자사':'적십자','한국노인인력개발원':'노인<br>인력','자동차손해배상진흥원':'자배원','한국원자력안전기술원':'KINS','한국보훈복지의료공단':'보훈'};
 const PAL=['#1e6bff','#0f8a6a','#d0532c','#6b4fa0','#0d6ea8','#b03f66','#3c7d3a','#9a6a10','#0d1b36'];
-const logo=(org,code)=>{if(code&&LOGOS.has(code))return `<span class="logo"><img src="logos/${esc(code)}.png" alt="${esc(org)} 로고"></span>`;let t=SHORT[org];if(!t){t=org.replace(/\(주\)|\(재\)|㈜|재단법인|주식회사|학교법인|^한국|^국립|^대한/g,'').trim().slice(0,2)}let h=0;for(const ch of org)h=(h*31+ch.charCodeAt(0))%997;return `<span class="logo"><span class="bd" style="background:${PAL[h%PAL.length]}" aria-hidden="true">${t}</span></span>`};
+const logo=(org,code)=>{const nf=LOGON[lkey(org)];if(nf||(code&&LOGOS.has(code)))return `<span class="logo"><img src="logos/${esc(nf||code)}.png" alt="${esc(org)} 로고"></span>`;let t=SHORT[org];if(!t){t=org.replace(/\(주\)|\(재\)|㈜|재단법인|주식회사|학교법인|^한국|^국립|^대한/g,'').trim().slice(0,2)}let h=0;for(const ch of org)h=(h*31+ch.charCodeAt(0))%997;return `<span class="logo"><span class="bd" style="background:${PAL[h%PAL.length]}" aria-hidden="true">${t}</span></span>`};
 
 /* 상태 */
 /* 자동화설비 마이스터고 대상 기업 (학교 자료 4장 합침). r: 학교장 추천 가능 */
@@ -656,7 +657,7 @@ async function load(){
   }catch(e){if(!data.length)$('dataNote').textContent='공고를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'}
 }
 render();load();setInterval(load,10*60000);loadQ();setInterval(()=>{if(!document.hidden&&!(st.status==='qna'&&st.qmode==='ask'))loadQ()},60000);
-fetch('logos/index.json').then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a)&&a.length){LOGOS=new Set(a.map(String));render();extras()}}).catch(()=>{});
+fetch('logos/index.json?v=20261221').then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a)){LOGOS=new Set(a.map(String))}else if(a&&typeof a==='object'){LOGOS=new Set((a.codes||[]).map(String));LOGON=a.names||{}}if(LOGOS.size||Object.keys(LOGON).length){render();extras()}}).catch(()=>{});
 }
 </script>
 <script>document.getElementById('chips').addEventListener('scroll',()=>chipNav(),{passive:true});addEventListener('resize',()=>chipNav());</script>
