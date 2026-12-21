@@ -61,9 +61,9 @@
   }
 
   messaging.onMessage(payload => {
-    const title = payload.notification?.title || "새 채용공고";
+    const title = payload.notification?.title || payload.data?.title || "새 채용공고";
     const options = {
-      body: payload.notification?.body || "새로운 채용공고가 등록됐어요.",
+      body: payload.notification?.body || payload.data?.body || "새로운 채용공고가 등록됐어요.",
       icon: "./icon-192.png",
       data: payload.data || {}
     };
