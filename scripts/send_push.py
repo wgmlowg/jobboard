@@ -69,31 +69,33 @@ def main():
         title = str(item.get("title") or "새 채용공고")[:100]
         org = str(item.get("org") or "공공기관")
         url = f"{SITE_URL}?job={job_id}"
-        message = messaging.MulticastMessage(
-            tokens=[token for token, _ in tokens][:500],
-            notification=messaging.Notification(
-                title=f"새 채용공고 · {org}"[:100],
-                body=title[:180],
-            ),
-            data={"jobId": job_id, "url": url},
-            webpush=messaging.WebpushConfig(
-                headers={"Urgency": "high"},
-                notification=messaging.WebpushNotification(
-                    icon=f"{SITE_URL}icon-192.png",
-                    tag=f"jobboard-{job_id}",
-                    renotify=False,
+        for offset in range(0, len(tokens), 500):
+            batch = tokens[offset:offset + 500]
+            message = messaging.MulticastMessage(
+                tokens=[token for token, _ in batch],
+                notification=messaging.Notification(
+                    title=f"새 채용공고 · {org}"[:100],
+                    body=title[:180],
                 ),
-            ),
-        )
-        response = messaging.send_each_for_multicast(message)
-        sent += response.success_count
-        for index, result in enumerate(response.responses):
-            if not result.success:
-                code = getattr(result.exception, "code", "")
-                if code in ("messaging/registration-token-not-registered",
-                            "messaging/invalid-registration-token"):
-                    stale_refs.append(tokens[index][1])
-        print(f"Posting {job_id}: {response.success_count} successful device deliveries.")
+                data={"jobId": job_id, "url": url},
+                webpush=messaging.WebpushConfig(
+                    headers={"Urgency": "high"},
+                    notification=messaging.WebpushNotification(
+                        icon=f"{SITE_URL}icon-192.png",
+                        tag=f"jobboard-{job_id}",
+                        renotify=False,
+                    ),
+                ),
+            )
+            response = messaging.send_each_for_multicast(message)
+            sent += response.success_count
+            for index, result in enumerate(response.responses):
+                if not result.success:
+                    code = getattr(result.exception, "code", "")
+                    if code in ("messaging/registration-token-not-registered",
+                                "messaging/invalid-registration-token"):
+                        stale_refs.append(batch[index][1])
+        print(f"Posting {job_id}: device delivery attempts complete.")
 
     for ref in stale_refs:
         ref.delete()
