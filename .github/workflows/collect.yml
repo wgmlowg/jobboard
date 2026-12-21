@@ -41,6 +41,8 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: python scripts/send_push.py
+      - name: 사이트 버전 표시 (태블릿 자동 새로고침용)
+        run: echo "{\"v\":\"${{ github.sha }}\"}" > site/version.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
