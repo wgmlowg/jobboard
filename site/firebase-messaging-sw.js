@@ -1,0 +1,42 @@
+importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js");
+
+firebase.initializeApp({
+  apiKey: "AIzaSyBm358fZ6QG0F5noirexkgqIXE5UjiP8Ss",
+  authDomain: "jobboard-notification-49405.firebaseapp.com",
+  projectId: "jobboard-notification-49405",
+  storageBucket: "jobboard-notification-49405.firebasestorage.app",
+  messagingSenderId: "346615742223",
+  appId: "1:346615742223:web:92d069b0323afe6ef887a",
+  measurementId: "G-1RQEEB4JFW"
+});
+
+const messaging = firebase.messaging();
+messaging.onBackgroundMessage(payload => {
+  const title = payload.notification?.title || "새 채용공고가 등록됐어요";
+  const options = {
+    body: payload.notification?.body || "취업지원부 채용 게시판에서 확인해 보세요.",
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    data: payload.data || {},
+    tag: payload.data?.jobId || "jobboard-new-job",
+    renotify: false
+  };
+  self.registration.showNotification(title, options);
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = event.notification.data?.url || "./";
+  event.waitUntil((async () => {
+    const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if ("focus" in client) {
+        await client.focus();
+        if (target && target !== "./" && "navigate" in client) await client.navigate(target);
+        return;
+      }
+    }
+    await clients.openWindow(target);
+  })());
+});
