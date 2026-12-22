@@ -418,14 +418,14 @@ const MS=new Map(MEISTER.map(([n,r])=>[onm(n),{n,r:!!r}]));MS.set('안전보건�
 const msOf=org=>MS.get(onm(org));
 const QUICK=[['전체','all',''],['자동화설비 마이스터고','meister','1'],['정규직','hire','정규직'],['전기직','job','전기','bolt'],['기계직','job','기계','gear'],['전자·통신','job','전자·통신','wave'],['고졸 가능','edu','고졸 가능','plus']];
 const FF=[['job','직무',['전체','전기','기계','전자·통신','환경·안전','건설','사무']],['edu','학력',['전체','고졸 가능','대졸','대학원']],['hire','고용형태',['전체','정규직','무기계약직','비정규직','채용형 인턴','체험형 인턴']]];
-const init=()=>({mine:false,meister:'전체',msorg:'',status:'open',job:'전체',edu:'전체',hire:'전체',sort:'deadline',q:'',act:[],org:'',page:1,qsel:null,qmode:'thread'});
+const init=()=>({fresh:false,mine:false,meister:'전체',msorg:'',status:'open',job:'전체',edu:'전체',hire:'전체',sort:'deadline',q:'',act:[],org:'',page:1,qsel:null,qmode:'thread'});
 let st=init();
 const SIZE=6,KEY='jb-kw';
 let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||'[]').filter(x=>typeof x==='string')}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
 const txt=p=>[p.title,p.org,p.region,...p.jobs,...p.edu,...p.hire].join(' ').toLowerCase();
 const allIn=(p,s)=>{const t=txt(p);return s.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.includes(w))};
-const match=p=>(!st.mine||myMatch(p).length>0)&&(st.meister!=='1'||(!!msOf(p.org)&&(!st.msorg||msOf(p.org).n===st.msorg)))&&(st.status==='open'?isOpen(p):!isOpen(p))&&allIn(p,st.q)&&(!st.act.length||st.act.some(k=>allIn(p,k)))&&(!st.org||p.org===st.org)&&(st.job==='전체'||p.jobs.includes(st.job))&&(st.edu==='전체'||p.edu.includes(st.edu))&&(st.hire==='전체'||p.hire.includes(st.hire));
+const match=p=>(!st.fresh||isNew(p))&&(!st.mine||myMatch(p).length>0)&&(st.meister!=='1'||(!!msOf(p.org)&&(!st.msorg||msOf(p.org).n===st.msorg)))&&(st.status==='open'?isOpen(p):!isOpen(p))&&allIn(p,st.q)&&(!st.act.length||st.act.some(k=>allIn(p,k)))&&(!st.org||p.org===st.org)&&(st.job==='전체'||p.jobs.includes(st.job))&&(st.edu==='전체'||p.edu.includes(st.edu))&&(st.hire==='전체'||p.hire.includes(st.hire));
 const sorted=l=>l.sort(st.sort==='latest'?(a,b)=>b.start-a.start||b.id-a.id:(a,b)=>st.status==='open'?a.end-b.end||b.id-a.id:b.end-a.end);
 
 /* 질문·답변 */
@@ -473,7 +473,7 @@ function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.status));
   $('cOpen').textContent=data.filter(isOpen).length;$('cClosed').textContent=data.filter(p=>!isOpen(p)).length;$('cQ').textContent=qs.length;
   $('chipBar').hidden=qna;$('listArea').hidden=qna;$('qa').hidden=!qna;
-  const conds=[st.meister==='1'?(st.msorg||'마이스터고 기업'):'',st.q.trim(),...st.act,st.org,...['job','edu','hire'].filter(k=>st[k]!=='전체').map(k=>st[k])].filter(Boolean);
+  const conds=[st.fresh?'새 공고(어제·오늘 등록)':'',st.meister==='1'?(st.msorg||'마이스터고 기업'):'',st.q.trim(),...st.act,st.org,...['job','edu','hire'].filter(k=>st[k]!=='전체').map(k=>st[k])].filter(Boolean);
   $('sum').innerHTML=conds.length?`<b>${esc(conds.join(' · '))}</b>`:'기관명 또는 직무를 검색해보세요!';
   if(qna){renderQ();return}
   const isAll=!conds.length;
@@ -613,7 +613,7 @@ document.body.addEventListener('click',e=>{
   else if(b.id==='ask'){st.qmode='ask';pend=[]}
   else if(b.id==='cancelAsk'){st.qmode='thread'}
   else if(b.id==='goQ'||b.id==='goQ2'){st.status='qna';$('board').scrollIntoView({behavior:'smooth'})}
-  else if(b.id==='bell'){const s=st.status;st=init();st.sort='latest';$('board').scrollIntoView({behavior:'smooth'})}
+  else if(b.id==='bell'){st=init();st.fresh=true;st.sort='latest';$('board').scrollIntoView({behavior:'smooth'})}
   else if(b.id==='done'){closeAll()}
   else if(b.id==='clr'){saved=[];persist();const s=st.status,so=st.sort;st=init();st.status=s;st.sort=so;$('q').value=''}
   else if(b.id==='save'){const v=$('q').value.trim().replace(/\s+/g,' ');if(!v)return;if(!saved.some(k=>k.toLowerCase()===v.toLowerCase())&&saved.length<12)saved.push(v);const k=saved.find(x=>x.toLowerCase()===v.toLowerCase());if(k&&!st.act.includes(k))st.act.push(k);persist();st.q='';$('q').value='';st.page=1}
@@ -653,7 +653,7 @@ function extras(){
 }
 
 const initialJobId=new URLSearchParams(location.search).get('job');let deepLinkOpened=false;
-async function load(){
+async function load(){today.setTime(Date.now());today.setHours(0,0,0,0);
   try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
     if(j.updated===UPDATED)return;UPDATED=j.updated;data=j.items.map(build);
     $('dataNote').textContent=`청년일자리 채용정보 API · 최근 갱신 ${j.updated}. ${QA_API?'질문·답변은 모든 기기에서 같이 봐요.':'질문·답변은 이 기기에만 저장됩니다.'}`;
