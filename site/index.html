@@ -633,11 +633,11 @@ $('qd').addEventListener('submit',e=>{e.preventDefault();const f=e.target,ta=f.q
   if(f.id==='qf'){const id=Math.max(0,...qs.map(q=>q.id))+1;qs.push({id,text:t.slice(0,300)||'(사진 질문)',name:nm||'익명',at:Date.now(),a:[],imgs:im});st.qsel=id;st.qmode='thread'}else{const q=qs.find(x=>String(x.id)===String(st.qsel));if(!q)return;q.a.push({name:nm||'익명',text:t.slice(0,300),at:Date.now(),imgs:im})}pend=[];if(!saveQ()){for(const q of qs){q.imgs=[];for(const a of q.a)a.imgs=[]}saveQ();st.qwarn=1}render()});
 
 /* 60초 동안 아무도 안 만지면 첫 화면으로 (저장 키워드는 남김) */
-let idle,lastAct=Date.now(),BUILD=null,newBuild=false;const arm=()=>{lastAct=Date.now();clearTimeout(idle);idle=setTimeout(()=>{if(newBuild){location.reload();return}closeAll();spec=blank();st=init();$('q').value='';render();window.scrollTo(0,0)},60000)};
-/* 사이트가 새로 배포되면 아무도 안 만질 때(1분 이상) 저절로 새로고침 */
+let lastAct=Date.now(),BUILD=null,newBuild=false;const arm=()=>{lastAct=Date.now()};
+/* 사이트가 새로 배포되면: 화면이 꺼졌다 다시 켜질 때만 새로고침 (쓰는 중이나 가만히 둘 때는 안 함) */
 async function checkBuild(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v)return;if(BUILD===null)BUILD=v;else if(v!==BUILD)newBuild=true}catch(e){}
-  const typing=st.status==='qna'&&st.qmode==='ask';if(newBuild&&!typing&&Date.now()-lastAct>60000)location.reload()}
-document.getElementById('top').addEventListener('click',e=>{e.preventDefault();location.href=location.pathname});window.__jbBuild={get b(){return BUILD},get n(){return newBuild},idle(){lastAct=0},check:checkBuild};checkBuild();setInterval(checkBuild,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkBuild();load()}});
+}
+document.getElementById('top').addEventListener('click',e=>{e.preventDefault();location.href=location.pathname});window.__jbBuild={get b(){return BUILD},get n(){return newBuild},idle(){lastAct=0},check:checkBuild};checkBuild();setInterval(checkBuild,3*60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(newBuild&&!(st.status==='qna'&&st.qmode==='ask')){location.reload();return}checkBuild();load()});
 ['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,arm,{passive:true}));arm();
 
 /* 고정 영역 */
