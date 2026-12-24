@@ -85,7 +85,7 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
   <div class="hcopy">
     <h1>당신의 공기업 취업,<br><em>취업지원부</em>가<br>함께합니다!</h1>
     <p>고졸 · 전기직 · 기계직 공기업 채용공고를 한눈에!</p>
-    <div class="st"><span>진행 중 <b id="hOpen"></b>건</span><span>마감 임박 <b id="hSoon"></b>건</span><span>고졸 가능 <b id="hHs"></b>건</span></div>
+    <div class="st"><span>진행 중 <b id="hOpen"></b>건</span><span>마감 임박 <b id="hSoon"></b>건</span><span>고졸 가능 <b id="hHs"></b>건</span><span>학력무관 <b id="hAny"></b>건</span></div>
   </div>
 </section>
 </div>
@@ -124,7 +124,8 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
 .card .on{display:block;margin:0;font-size:18px;font-weight:900;line-height:1.3}
 .card .tt{display:block;font-size:15px;color:#33415c;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tg{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:7px;background:#eef2f8;color:#3b4a66;margin:0 4px 4px 0}
-.tg.hs{background:#e3f0ff;color:var(--blue)}
+.tg.hs,.tg.e-hs{background:#e3f0ff;color:var(--blue)}
+.tg.e-hs{background:var(--blue);color:#fff}.tg.e-any{background:#e3f0ff;color:#1a56c4}.tg.e-univ,.tg.e-deg{background:#ece6fb;color:#5b3aa8}.tg.e-hard{background:#fde8e4;color:#a8321c}
 .tg.nw{background:var(--red);color:#fff}
 .tg.gp{background:#fff4d6;color:#8a5a00}
 .tg.me{background:#dff7ea;color:#0b7a46}
@@ -264,7 +265,7 @@ footer span:last-child{margin-left:auto}
 </style>
 <div class="wrap" id="extras">
   <section class="rec" aria-label="맞춤 추천 공고">
-    <h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" fill="#ffc53d" stroke="none"/></svg>맞춤 추천 공고 <small style="font-weight:500;color:#b9c8e6;font-size:14px">고졸 가능 · 전기·기계 · 마감 가까운 순</small></h2>
+    <h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" fill="#ffc53d" stroke="none"/></svg>맞춤 추천 공고 <small style="font-weight:500;color:#b9c8e6;font-size:14px">고졸·학력무관 · 전기·기계 · 마감 가까운 순</small></h2>
     <div class="rl" id="recL"></div>
   </section>
   <div class="bt">
@@ -351,10 +352,13 @@ const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg
 
 /* 데이터 */
 const toJobs=(ncs,t)=>{const o=[];for(const n of ncs){if(n==='전기.전자')o.push(/전자|통신|AMI|계측|제어/.test(t)?'전자·통신':'전기');else if(n==='정보통신')o.push('전자·통신');else if(n==='기계')o.push('기계');else if(n==='환경.에너지.안전')o.push('환경·안전');else if(n==='건설')o.push('건설');else if(n==='경영.회계.사무')o.push('사무')}return [...new Set(o)]};
-const eduS=e=>[...new Set(e.map(x=>/고졸|학력무관|중졸/.test(x)?'고졸 가능':/대졸/.test(x)?'대졸':'대학원'))];
+/* 학력 표시: 공고에 고졸이 적힌 것만 '고졸 가능', 제한 없음은 '학력무관'으로 따로 */
+const EDN={hs:'고졸 가능',any:'학력무관',univ:'대졸수준',deg:'대졸 이상',hard:'경력·자격 필요'};
+const edOf=r=>r.ed&&EDN[r.ed.k]?r.ed:{k:/^경력$/.test((r.kind||'').trim())?'hard':/학력무관/.test(r.edu)?'any':/고졸|중졸/.test(r.edu)?'hs':'deg',w:''};
+const eduS=ed=>ed.k==='univ'?['대졸수준','대졸 이상']:[EDN[ed.k]];
 const fixUrl=u=>{u=(u||'').trim();if(/^https?:\/\//.test(u))return u;if(/^[\w-]+(\.[\w-]+)+/.test(u))return 'https://'+u;return ''};
 let data=[],UPDATED='';
-const build=r=>{const ncs=sp(r.ncs),edu=sp(r.edu);return{id:r.id,org:r.org,code:r.code||'',title:r.title,start:ymd(r.start),end:ymd(r.end),eduRaw:edu,edu:eduS(edu),hire:sp(r.hire),ncs,jobs:toJobs(ncs,r.title),region:r.region,kind:r.kind,n:r.n,url:fixUrl(r.url),gTags:r.gTags||[],certs:r.certs||[],pts:r.pts||[],cp:r.cp||[],ai:r.ai||null,cv:r.cv||null,reqRaw:r.reqRaw||''}};
+const build=r=>{const ncs=sp(r.ncs),edu=sp(r.edu);return{id:r.id,org:r.org,code:r.code||'',title:r.title,start:ymd(r.start),end:ymd(r.end),eduRaw:edu,ed:edOf(r),edu:eduS(edOf(r)),hire:sp(r.hire),ncs,jobs:toJobs(ncs,r.title),region:r.region,kind:r.kind,n:r.n,url:fixUrl(r.url),gTags:r.gTags||[],certs:r.certs||[],pts:r.pts||[],cp:r.cp||[],ai:r.ai||null,cv:r.cv||null,reqRaw:r.reqRaw||''}};
 const GL={'보훈':'취업지원대상자(보훈)','장애인':'장애인','저소득':'저소득·기초생활','북한이탈':'북한이탈주민','다문화':'다문화가족','자립준비청년':'자립준비청년','지역인재':'지역인재·지역주민','자격증':'자격증 우대','한국사':'한국사 자격','경력':'관련 경력','고졸':'고졸(예정)자'};
 const SPECS=['고졸','자립준비청년','저소득','보훈','장애인','다문화','북한이탈','지역인재','경력'];
 const LIC1=['전기기능사','신재생에너지발전설비기능사(태양광)','설비보전기능사','승강기기능사','철도전기신호기능사','반도체장비유지보수기능사'];
@@ -416,8 +420,8 @@ const LOCAL=['서울시설공단','성남도시개발공사','광주환경공단
 const onm=o=>o.replace(/\(주\)|㈜|주식회사|\(재\)|재단법인|\s/g,'');
 const MS=new Map(MEISTER.map(([n,r])=>[onm(n),{n,r:!!r}]));MS.set('안전보건공단',MS.get('한국산업안전보건공단'));
 const msOf=org=>MS.get(onm(org));
-const QUICK=[['전체','all',''],['자동화설비 마이스터고','meister','1'],['정규직','hire','정규직'],['전기직','job','전기','bolt'],['기계직','job','기계','gear'],['전자·통신','job','전자·통신','wave'],['고졸 가능','edu','고졸 가능','plus']];
-const FF=[['job','직무',['전체','전기','기계','전자·통신','환경·안전','건설','사무']],['edu','학력',['전체','고졸 가능','대졸','대학원']],['hire','고용형태',['전체','정규직','무기계약직','비정규직','채용형 인턴','체험형 인턴']]];
+const QUICK=[['전체','all',''],['자동화설비 마이스터고','meister','1'],['정규직','hire','정규직'],['전기직','job','전기','bolt'],['기계직','job','기계','gear'],['전자·통신','job','전자·통신','wave'],['고졸 가능','edu','고졸 가능','plus'],['학력무관','edu','학력무관']];
+const FF=[['job','직무',['전체','전기','기계','전자·통신','환경·안전','건설','사무']],['edu','학력',['전체','고졸 가능','학력무관','경력·자격 필요','대졸 이상']],['hire','고용형태',['전체','정규직','무기계약직','비정규직','채용형 인턴','체험형 인턴']]];
 const init=()=>({fresh:false,mine:false,meister:'전체',msorg:'',status:'open',job:'전체',edu:'전체',hire:'전체',sort:'deadline',q:'',act:[],org:'',page:1,qsel:null,qmode:'thread'});
 let st=init();
 const SIZE=6,KEY='jb-kw';
@@ -431,7 +435,7 @@ const sorted=l=>l.sort(st.sort==='latest'?(a,b)=>b.start-a.start||b.id-a.id:(a,b
 /* 질문·답변 */
 const QKEY='jb-qa',NKEY='jb-name',nowT=Date.now(),H=36e5;
 let qs=[
- {id:1,text:'고졸이어도 지원할 수 있는 전기직 공고는 어디서 찾나요?',name:'익명',at:nowT-5*H,a:[{name:'취업지원부',text:'위쪽 "전기직"과 "고졸 가능"을 함께 누르면 학력무관 공고까지 모아서 보여줘요.',at:nowT-4*H}]},
+ {id:1,text:'고졸이어도 지원할 수 있는 전기직 공고는 어디서 찾나요?',name:'익명',at:nowT-5*H,a:[{name:'취업지원부',text:'위쪽 "전기직"을 누른 다음 "고졸 가능"이나 "학력무관"을 눌러 보세요.',at:nowT-4*H}]},
  {id:2,text:'체험형 인턴은 정규직으로 전환되나요?',name:'익명',at:nowT-26*H,a:[{name:'취업지원부',text:'공고마다 달라요. 채용형 인턴은 전환 평가가 있는 경우가 많고 체험형은 대체로 없습니다. 원문 공고에서 꼭 확인하세요.',at:nowT-24*H}]},
  {id:3,text:'마감 전에 서류를 미리 준비하려면 무엇부터 해야 하나요?',name:'익명',at:nowT-2*H,a:[]}
 ];
@@ -465,7 +469,7 @@ function renderQ(){
    :'<p class="hint">왼쪽에서 질문을 누르세요.</p>';
 }
 
-const card=p=>{const d=days(p);return `<div class="card"><button type="button" data-id="${p.id}" style="display:contents" aria-label="${esc(p.org)} 공고 열기">${logo(p.org,p.code)}<span><b class="on">${esc(p.org)}</b><span class="tt">${esc(p.title)}</span>${isNew(p)?'<span class="tg nw">새 공고</span>':''}${(m=>m?`<span class="tg ms2">마이스터고${m.r?' · 학교장 추천':''}</span>`:'')(msOf(p.org))}${p.edu.includes('고졸 가능')?'<span class="tg hs">고졸 가능</span>':''}${(()=>{const m=hasSpec()?myMatch(p).length:0;return m?`<span class="tg me">내 가점 ${m}</span>`:p.gTags.length?`<span class="tg gp">가점 ${p.gTags.length}</span>`:''})()}${[...p.jobs.slice(0,2),...p.hire.slice(0,1)].map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</span></button><span class="side"><span class="due">${ic('cal')}<span>~ ${fmt(p.end)}<small class="${d<=3&&d>=0?'soon':''}">${dday(p)}${p.region?' · '+esc(p.region):''}</small></span></span><button type="button" class="go" data-id="${p.id}">공고 보기 ${ic('right')}</button></span></div>`};
+const card=p=>{const d=days(p);return `<div class="card"><button type="button" data-id="${p.id}" style="display:contents" aria-label="${esc(p.org)} 공고 열기">${logo(p.org,p.code)}<span><b class="on">${esc(p.org)}</b><span class="tt">${esc(p.title)}</span>${isNew(p)?'<span class="tg nw">새 공고</span>':''}${(m=>m?`<span class="tg ms2">마이스터고${m.r?' · 학교장 추천':''}</span>`:'')(msOf(p.org))}<span class="tg e-${p.ed.k}">${EDN[p.ed.k]}</span>${(()=>{const m=hasSpec()?myMatch(p).length:0;return m?`<span class="tg me">내 가점 ${m}</span>`:p.gTags.length?`<span class="tg gp">가점 ${p.gTags.length}</span>`:''})()}${[...p.jobs.slice(0,2),...p.hire.slice(0,1)].map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</span></button><span class="side"><span class="due">${ic('cal')}<span>~ ${fmt(p.end)}<small class="${d<=3&&d>=0?'soon':''}">${dday(p)}${p.region?' · '+esc(p.region):''}</small></span></span><button type="button" class="go" data-id="${p.id}">공고 보기 ${ic('right')}</button></span></div>`};
 
 function chipNav(){const c=$('chips');if(!c)return;$('cL').disabled=c.scrollLeft<4;$('cR').disabled=c.scrollLeft+c.clientWidth>=c.scrollWidth-4}
 function render(){
@@ -575,7 +579,7 @@ function aiStatic(p){const a=p.ai,m=hasSpec()?myMatch(p):[];
 function openDet(id){
   const p=data.find(x=>x.id===id);if(!p)return;
   $('det').innerHTML=`<div class="sh">${logo(p.org,p.code)}<div><span class="tg ${isOpen(p)?'hs':''}">${isOpen(p)?'진행 중 · '+dday(p):'마감'}</span><h2>${esc(p.title)}</h2></div><button type="button" class="x" data-close aria-label="닫기">×</button></div>
-  <dl class="info"><dt>기관</dt><dd>${esc(p.org)}</dd><dt>접수 기간</dt><dd>${fmt(p.start)} ~ ${fmt(p.end)}</dd><dt>직무</dt><dd>${esc(p.jobs.join(', ')||'기타')}</dd><dt>학력</dt><dd>${esc(p.eduRaw.join(', '))}</dd><dt>고용형태</dt><dd>${esc(p.hire.join(', '))}</dd><dt>채용</dt><dd>${esc(p.kind)}${p.n?' · '+p.n+'명':''}</dd><dt>근무지</dt><dd>${esc(p.region)}</dd></dl>
+  <dl class="info"><dt>기관</dt><dd>${esc(p.org)}</dd><dt>접수 기간</dt><dd>${fmt(p.start)} ~ ${fmt(p.end)}</dd><dt>직무</dt><dd>${esc(p.jobs.join(', ')||'기타')}</dd><dt>학력</dt><dd><span class="tg e-${p.ed.k}">${EDN[p.ed.k]}</span> ${esc(p.ed.w||(p.ed.k==='any'?'학력 제한이 없어 고졸도 지원할 수 있어요. 고졸 전형은 아니에요.':p.eduRaw.join(', ')))}</dd><dt>고용형태</dt><dd>${esc(p.hire.join(', '))}</dd><dt>채용</dt><dd>${esc(p.kind)}${p.n?' · '+p.n+'명':''}</dd><dt>근무지</dt><dd>${esc(p.region)}</dd></dl>
   ${rbox(p)}${gbox(p)}${cbox(p)}${p.ai?aiStatic(p):sampleFn?`<div class="aibox"><h3>AI 공고 정리</h3><div id="aiOut" class="ai"><p class="hint" style="margin:0 0 10px">지원 자격, 받을 수 있는 가점, 준비 서류, 전형 단계를 한눈에 정리해요.</p><button type="button" class="aibtn" id="aiB" data-ai="${p.id}">AI로 정리하기</button></div></div>`:''}<div class="dfoot">${p.url?`<div class="qrc" id="qrc"></div><p>휴대폰 카메라로 찍으면<br>원문 공고가 열려요.</p><a class="go" href="${esc(p.url)}" target="_blank" rel="noopener">원문 공고 열기 ${ic('right')}</a>`:'<p>원문 주소가 등록되지 않은 공고예요. 기관 홈페이지에서 확인하세요.</p>'}</div>`;
   $('detOv').hidden=false;
   if(p.url&&window.QRCode){try{new QRCode($('qrc'),{text:p.url,width:216,height:216,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
@@ -643,9 +647,9 @@ document.getElementById('top').addEventListener('click',e=>{e.preventDefault();l
 /* 고정 영역 */
 function extras(){
   const open=data.filter(isOpen);
-  $('hOpen').textContent=open.length;$('hSoon').textContent=open.filter(p=>days(p)<=3).length;$('hHs').textContent=open.filter(p=>p.edu.includes('고졸 가능')).length;
+  $('hOpen').textContent=open.length;$('hSoon').textContent=open.filter(p=>days(p)<=3).length;$('hHs').textContent=open.filter(p=>p.ed.k==='hs').length;$('hAny').textContent=open.filter(p=>p.ed.k==='any').length;
   $('bellN').textContent=open.filter(isNew).length||'';
-  const rec=open.filter(p=>p.edu.includes('고졸 가능')&&p.jobs.some(j=>j==='전기'||j==='기계')).sort((a,b)=>a.end-b.end||b.id-a.id).slice(0,3);
+  const rec=open.filter(p=>(p.ed.k==='hs'||p.ed.k==='any')&&p.jobs.some(j=>j==='전기'||j==='기계')).sort((a,b)=>a.end-b.end||b.id-a.id).slice(0,3);
   $('recL').innerHTML=rec.map(p=>`<button type="button" class="rc" data-id="${p.id}">${logo(p.org,p.code)}<span><b>${esc(p.org)}</b><span class="t">${esc(p.title)}</span></span><span class="dd ${days(p)<=3?'soon':''}">${dday(p)}</span></button>`).join('')||'<p class="note">지금 맞는 공고가 없어요.</p>';
   const cnt={};for(const p of open)cnt[p.org]=(cnt[p.org]||0)+1;
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6);

@@ -92,6 +92,19 @@ def cert_points(text):
     return found[:12]
 
 
+def edu_kind(edu, kind, text):
+    """학력 표시: hs 고졸(공고에 고졸이 적힘) / any 학력무관 / univ 대졸수준 / deg 대졸 이상 / hard 경력직"""
+    if kind.strip() == "경력":
+        return {"k": "hard", "w": "경력직 채용이에요."}
+    if not re.search(r"고졸|학력무관|중졸", edu):
+        return {"k": "deg", "w": ""}
+    if re.search(r"대졸\s*수준", text) and not re.search(r"고졸", edu + text):
+        return {"k": "univ", "w": "공고에 대졸수준 채용이라고 적혀 있어요."}
+    if re.search(r"고졸", edu) or "고졸" in text:
+        return {"k": "hs", "w": ""}
+    return {"k": "any", "w": ""}
+
+
 def to_item(x):
     regions = [r for r in (x.get("workRgnNmLst") or "").split(",") if r]
     tags, certs, pts = gajeom(x)
@@ -101,6 +114,8 @@ def to_item(x):
         "start": x.get("pbancBgngYmd", ""), "end": x.get("pbancEndYmd", ""),
         "edu": x.get("acbgCondNmLst") or "", "hire": ",".join(HIRE.get(h, h) for h in (x.get("hireTypeNmLst") or "").split(",") if h),
         "ncs": x.get("ncsCdNmLst") or "", "region": "전국" if len(regions) > 4 else ",".join(regions),
+        "ed": edu_kind(x.get("acbgCondNmLst") or "", x.get("recrutSeNm") or "",
+                       " ".join(clean(x.get(k)) for k in ("aplyQlfcCn", "prefCondCn", "prefCn"))),
         "kind": x.get("recrutSeNm") or "", "n": x.get("recrutNope") or 0,
         "url": clean(x.get("srcUrl"))[:200], "replace": x.get("replmprYn") == "Y",
         "gTags": tags, "certs": certs, "pts": pts,
@@ -234,10 +249,13 @@ PROMPT = """너는 특성화고 취업지원부 선생님이야. 아래 공공�
 전기·전기공사·전자·생산자동화 산업기사 등 공고에 적힌 자격증마다 몇 점(%)인지, 어느 전형에 주는지 적어.
 "기능사 이상", "상위 자격 인정", "가장 높은 1개만 인정", "자격증 가점 합계 최대 N점" 같은 규칙도 적어.
 공고문에 자격증 가점이 없으면 certs는 빈 목록.
+edu에는 갓 졸업하는 고등학생이 볼 학력 구분을 하나만 적어: "고졸"(고졸 전형·고졸 이상·고졸 우대가 적혀 있음), "학력무관"(제한 없음),
+"대졸수준"(학력 제한이 없어도 대졸수준·대졸공채라고 적혀 있음), "조건"(모든 모집 분야가 경력·면허·전문자격·학위·만 50세 이상 등을 꼭 요구해 고졸 신입이 지원할 수 없음). 확실하지 않으면 빈 문자열.
+eduWhy에는 그렇게 본 근거를 공고 문구로 짧은 한 문장.
 필수 자격요건(없으면 지원 불가인 조건: 필수 자격증, 면허, 거주지, 연령, 경력 등)은 req에 따로 적어.
 JSON으로만 답해: {"one":"한 줄 요약","req":["필수 자격요건"],"qual":["지원 자격 핵심"],"more":["서류 가점·우대 받는 조건과 정도"],"docs":["준비할 서류"],"steps":["전형 단계 순서"],"check":["꼭 확인할 점"],
 "certs":[{"name":"자격증 이름(등급·점수 기준 포함, 예: 한국사능력검정시험 3급 이상)","pts":"가점(예: 서류 3점, 만점의 5%)","note":"인정 조건(예: 기능사 이상 인정)"}],
-"certMax":"자격증 가점 최대치(공고에 있으면, 없으면 빈 문자열)","certRule":"중복·상위 자격 인정 규칙(있으면)"}
+"certMax":"자격증 가점 최대치(공고에 있으면, 없으면 빈 문자열)","certRule":"중복·상위 자격 인정 규칙(있으면)","edu":"고졸|학력무관|대졸수준|조건","eduWhy":"근거"}
 공고:
 """
 
@@ -316,6 +334,8 @@ def gemini_one(key, item, doc_text, pdf, model):
     out["req"] = [str(x)[:120] for x in (a.get("req") or [])][:5]
     out["certMax"] = str(a.get("certMax") or "")[:80]
     out["certRule"] = str(a.get("certRule") or "")[:120]
+    out["edu"] = str(a.get("edu") or "")[:10]
+    out["eduWhy"] = str(a.get("eduWhy") or "")[:90]
     out["v"] = 2
     return out
 
@@ -356,6 +376,22 @@ def add_ai(items):
     print(f"AI 정리: 재사용 {done}건, 새로 {new}건, 남은 {left}건(다음 실행 때 이어서)")
 
 
+def merge_edu(items):
+    """학력 표시 확정: 직접 확인한 site/edu.json > Gemini가 공고문에서 찾은 것 > 공고 정보"""
+    try:
+        with open(os.path.join(os.path.dirname(OUT), "edu.json"), encoding="utf-8") as f:
+            fix = json.load(f)
+    except FileNotFoundError:
+        fix = {}
+    names = {"고졸": "hs", "대졸수준": "univ", "조건": "hard"}
+    for it in items:
+        a = it.get("ai") or {}
+        if str(it.get("id")) in fix:
+            it["ed"] = {**fix[str(it["id"])], "c": 1}
+        elif a.get("edu") in names and (it.get("ed") or {}).get("k") in ("any", "hs"):
+            it["ed"] = {"k": names[a["edu"]], "w": a.get("eduWhy") or ""}
+
+
 def merge_cv(items):
     """Claude가 공고문을 직접 읽고 확인한 내용(site/cv.json)이 있으면 붙임"""
     try:
@@ -386,6 +422,7 @@ def keep_old(why):
         except Exception:
             sys.exit("직전 데이터도 없어서 배포를 멈춥니다.")
     merge_cv(old["items"])
+    merge_edu(old["items"])
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(old, f, ensure_ascii=False, separators=(",", ":"))
     print(f"직전 데이터 {len(old['items'])}건(갱신 {old.get('updated')})으로 배포")
@@ -427,6 +464,7 @@ def main():
     items.extend(kept)
     print(f"마감 공고 {len(kept)}건을 마감 탭에 남김 (최근 {CLOSED_DAYS}일)")
     merge_cv(items)
+    merge_edu(items)
     for it in items:
         it.pop("_raw", None)
     data = {"updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "total": total, "items": items}
