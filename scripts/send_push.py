@@ -15,6 +15,69 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_FILE = ROOT / "site" / "data.json"
 SITE_URL = "https://wgmlowg.github.io/jobboard/"
 
+# Keep this list aligned with site/index.html's MEISTER list.
+# Local public corporations are included for consistency, although they are
+# not currently present in the ALIO data feed used by this site.
+MEISTER_COMPANIES = {
+    "한국전력공사",
+    "한국전력기술",
+    "한전KPS",
+    "한전MCS",
+    "한전원자력연료",
+    "한국수력원자력",
+    "한국중부발전",
+    "한국동서발전",
+    "한국서부발전",
+    "한국남동발전",
+    "한국남부발전",
+    "한국석유공사",
+    "한국전기안전공사",
+    "한국가스공사",
+    "한국가스기술공사",
+    "한국가스안전공사",
+    "한국철도공사",
+    "한국도로공사",
+    "한국수자원공사",
+    "한국토지주택공사",
+    "한국농어촌공사",
+    "주택도시보증공사",
+    "한국산업안전보건공단",
+    "한국지역난방공사",
+    "한국에너지공단",
+    "한국조폐공사",
+    "한국산업인력공단",
+    "한국체육산업개발",
+    "서울시설공단",
+    "인천항만공사",
+    "성남도시개발공사",
+    "광주환경공단",
+    "전주시설공단",
+}
+
+# Match organization names despite spaces or common corporate suffixes.
+ORG_ALIASES = {
+    "안전보건공단": "한국산업안전보건공단",
+}
+
+
+def normalize_org(name):
+    value = str(name or "").strip()
+    for suffix in ("(주)", "(재)", "㈜", "주식회사", "재단법인"):
+        value = value.replace(suffix, "")
+    return "".join(value.split())
+
+
+MEISTER_KEYS = {normalize_org(name) for name in MEISTER_COMPANIES}
+MEISTER_KEYS.update(
+    normalize_org(alias)
+    for alias, canonical in ORG_ALIASES.items()
+    if canonical in MEISTER_COMPANIES
+)
+
+
+def is_meister_company(item):
+    return normalize_org(item.get("org")) in MEISTER_KEYS
+
 
 def main():
     raw = os.environ.get("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
@@ -45,6 +108,19 @@ def main():
 
     known = set(str(x) for x in (state.to_dict() or {}).get("known_ids", []))
     new_items = [item for key, item in current.items() if key not in known]
+
+    # Only notify for organizations listed in the site's
+    # "자동화설비 마이스터고" filter. Record every newly seen posting so
+    # irrelevant postings are not reconsidered on every scheduled run.
+    all_new_count = len(new_items)
+    new_items = [item for item in new_items if is_meister_company(item)]
+    if not new_items:
+        state_ref.set({"known_ids": list(current), "initialized": True}, merge=True)
+        print(
+            f"New postings: {all_new_count}; none matched the "
+            f"자동화설비 마이스터고 company list."
+        )
+        return
     if not new_items:
         print("No newly collected postings.")
         return
