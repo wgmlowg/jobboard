@@ -98,7 +98,7 @@
     try {
       await (reg || await navigator.serviceWorker.ready).showNotification("알림이 켜졌어요 🔔", {
         body: "새 채용공고가 올라오면 이렇게 알려 드려요.",
-        icon: "./icon-192.png", badge: "./icon-192.png", vibrate: [200, 100, 200], tag: "jobboard-test"
+        icon: "./icon-192.png?v=20261228", badge: "./badge-96.png", vibrate: [200, 100, 200], tag: "jobboard-test"
       });
       toast("시험 알림을 보냈어요. 소리나 진동이 없으면 휴대폰 설정 → 알림에서 이 브라우저 알림 소리를 켜 주세요.", 7000);
     } catch (e) { console.error(e); }
@@ -127,7 +127,7 @@
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
       setTimeout(() => note.remove(), 8000);
     } else {
-      navigator.serviceWorker.ready.then(r => r.showNotification(title, { body, icon: "./icon-192.png", badge: "./icon-192.png", vibrate: [200, 100, 200], data, tag: data.jobId || "jobboard-new-job" }));
+      navigator.serviceWorker.ready.then(r => r.showNotification(title, { body, icon: "./icon-192.png?v=20261228", badge: "./badge-96.png", vibrate: [200, 100, 200], data, tag: data.jobId || "jobboard-new-job" }));
     }
   });
 })();

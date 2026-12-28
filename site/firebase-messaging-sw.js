@@ -16,8 +16,8 @@ messaging.onBackgroundMessage(payload => {
   const title = payload.notification?.title || payload.data?.title || "새 채용공고가 등록됐어요";
   const options = {
     body: payload.notification?.body || payload.data?.body || "취업지원부 채용 게시판에서 확인해 보세요.",
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
+    icon: "./icon-192.png?v=20261228",
+    badge: "./badge-96.png",
     data: payload.data || {},
     tag: payload.data?.jobId || "jobboard-new-job",
     renotify: true,
