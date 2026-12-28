@@ -44,7 +44,7 @@
   // 아이폰·아이패드: 홈 화면에 추가한 앱에서만 웹 푸시 가능 (iOS 16.4 이상)
   if (isIOS && !standalone) {
     setButton("🔔 알림 받기");
-    button.addEventListener("click", () => toast("아이폰·아이패드는 홈 화면에 추가해야 알림을 받을 수 있어요.\n① Safari 아래쪽 공유 버튼(□↑) → '홈 화면에 추가'\n② 홈 화면에 생긴 '취업지원부' 아이콘으로 열기\n③ 거기서 '🔔 알림 받기' 누르기 (iOS 16.4 이상)", 15000));
+    button.addEventListener("click", () => toast("아이폰·아이패드는 홈 화면에 추가해야 알림을 받을 수 있어요.\n① Safari 아래쪽 공유 버튼(□↑) → '홈 화면에 추가'\n② 홈 화면에 생긴 '취업하잡' 아이콘으로 열기\n③ 거기서 '🔔 알림 받기' 누르기 (iOS 16.4 이상)", 15000));
     return;
   }
   if (!supported) {

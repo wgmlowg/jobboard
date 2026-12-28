@@ -1,6 +1,6 @@
 {
-  "name": "취업지원부 공기업 채용 게시판",
-  "short_name": "취업지원부",
+  "name": "취업하잡 공기업 채용 게시판",
+  "short_name": "취업하잡",
   "start_url": "./",
   "display": "fullscreen",
   "orientation": "any",

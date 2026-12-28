@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a1a3a">
-<link rel="manifest" href="manifest.webmanifest?v=20261228">
-<link rel="apple-touch-icon" href="icon-apple.png?v=20261228"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="취업지원부">
+<link rel="manifest" href="manifest.webmanifest?v=20261228b">
+<link rel="apple-touch-icon" href="icon-apple.png?v=20261228"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="취업하잡">
 <link rel="icon" type="image/png" href="icon-192.png?v=20261228">
-<title>취업지원부 공기업 채용 게시판</title>
+<title>취업하잡 공기업 채용 게시판</title>
 <meta name="claude:search" content="고졸·전기직·기계직 학생을 위한 공공기관 채용공고 게시판 웹사이트입니다. 실제 채용정보 API에서 받은 진행 중 공고를 기관 로고 카드로 보여주고, 검색과 직무·학력·고용형태 필터, 공고별 서류 가점 표시와 내 스펙 체크, AI 공고 정리, 마감 임박순 정렬, 공고 상세와 QR, 맞춤 추천, 주요 기관 바로가기, 질문·답변 게시판을 터치로 쓸 수 있습니다. 짙은 남색 바탕에 파란 강조색, 흰 카드와 빌딩 일러스트 배너가 있는 키오스크형 채용 포털과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -46,9 +46,9 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
 </style>
 <div class="wrap">
 <header>
-  <a class="brand" href="./" id="top" aria-label="취업지원부 처음으로 (새로고침)">
+  <a class="brand" href="./" id="top" aria-label="취업하잡 처음으로 (새로고침)">
     <img class="mark" src="icon-192.png?v=20261228" width="64" height="64" alt="광주자동화설비마이스터고등학교 로고">
-    <span><b>취업지원부</b><small>공기업 취업의 시작,<br>지금 바로 확인하세요</small></span>
+    <span><b>취업하잡</b><small>공기업 취업의 시작,<br>지금 바로 확인하세요</small></span>
   </a>
   <nav class="top" aria-label="메뉴"><a href="#board">채용공고</a><a href="#extras">맞춤 추천</a><button type="button" id="goQ2">질문·답변</button><button type="button" id="specTop">내 스펙</button></nav>
   <button class="push-btn" id="pushEnable" type="button">🔔 알림 받기</button>
@@ -83,7 +83,7 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
     <path d="M240 300v-60h50v60zM250 300v-90h30v90z" fill="#9dbdf5"/>
   </svg>
   <div class="hcopy">
-    <h1>당신의 공기업 취업,<br><em>취업지원부</em>가<br>함께합니다!</h1>
+    <h1>당신의 공기업 취업,<br><em>취업하잡</em>이<br>함께합니다!</h1>
     <p>고졸 · 전기직 · 기계직 공기업 채용공고를 한눈에!</p>
     <div class="st"><span>진행 중 <b id="hOpen"></b>건</span><span>마감 임박 <b id="hSoon"></b>건</span><span>고졸 가능 <b id="hHs"></b>건</span><span>학력무관 <b id="hAny"></b>건</span></div>
   </div>
@@ -280,7 +280,7 @@ footer span:last-child{margin-left:auto}
       <button type="button" class="go" id="goQ">질문·답변 가기 <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     </section>
   </div>
-  <footer><b>취업지원부</b><span>이용안내</span><span>개인정보처리방침</span><span>데이터 출처: 재정경제부 청년일자리 Open API</span><span>© 2026 취업지원부</span></footer>
+  <footer><b>취업하잡</b><span>이용안내</span><span>개인정보처리방침</span><span>데이터 출처: 재정경제부 청년일자리 Open API</span><span>© 2026 취업하잡</span></footer>
 </div>
 
 <style>
@@ -675,6 +675,6 @@ fetch('logos/index.json?v=20261221').then(r=>r.ok?r.json():[]).then(a=>{if(Array
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
-<script src="notifications.js?v=20261228"></script>
+<script src="notifications.js?v=20261228b"></script>
 </body>
 </html>
