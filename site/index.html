@@ -171,7 +171,7 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
 .cp small{display:block;font-weight:500;font-size:12px;color:#b06a00}
 .cdet{margin:0 0 6px}.cdet summary{cursor:pointer;font-weight:700;font-size:15px;color:#2b5a3f;padding:8px 0;min-height:40px}
 .ms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(255,255,255,.06);border:1px solid #2f4d86;border-radius:14px;padding:10px 14px;margin:0 0 12px;color:#cfe0ff;font-size:14px}
-.ms b{color:#fff}.ms span,.ms button{background:rgba(255,255,255,.08);border-radius:999px;padding:3px 10px;color:#cfe0ff;font-size:14px;border:0}.ms button.on{background:#1e6bff;color:#fff;font-weight:700;min-height:36px;padding:6px 14px;cursor:pointer}.ms button.pick{background:#fff;color:#0a1a3a;box-shadow:0 0 0 2px #1e6bff}
+.ms b{color:#fff}.ms span,.ms button{background:rgba(255,255,255,.08);border-radius:999px;padding:3px 10px;color:#cfe0ff;font-size:14px;border:0}.ms button.on{background:#1e6bff;color:#fff;font-weight:700;min-height:36px;padding:6px 14px;cursor:pointer}.ms button.cl{background:#7a4fd6;color:#fff;font-weight:700;min-height:36px;padding:6px 14px;cursor:pointer}.ms .k{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 -2px 0 4px}.ms .k.on{background:#1e6bff}.ms .k.cl{background:#7a4fd6}.ms button.cl.pick{box-shadow:0 0 0 2px #7a4fd6!important}.ms button.oth{flex-basis:auto}.ms button.pick{background:#fff;color:#0a1a3a;box-shadow:0 0 0 2px #1e6bff}
 .tg.ms2{background:#fff3d6;color:#8a5a00}
 .spec .chip{background:#fff;color:var(--ink);border-color:#c9d4e6}
 .spec .chip[aria-pressed=true]{background:#0b7a46;color:#fff;border-color:#0b7a46}
@@ -462,7 +462,7 @@ const MS=new Map(MEISTER.map(([n,r])=>[onm(n),{n,r:!!r}]));MS.set('안전보건�
 const msOf=org=>MS.get(onm(org));
 const QUICK=[['전체','all',''],['자동화설비 마이스터고','meister','1'],['정규직','hire','정규직'],['전기직','job','전기','bolt'],['기계직','job','기계','gear'],['전자·통신','job','전자·통신','wave'],['고졸 가능','edu','고졸 가능','plus'],['학력무관','edu','학력무관']];
 const FF=[['job','직무',['전체','전기','기계','전자·통신','환경·안전','건설','사무']],['edu','학력',['전체','고졸 가능','학력무관','경력·자격 필요','대졸 이상']],['hire','고용형태',['전체','정규직','무기계약직','비정규직','채용형 인턴','체험형 인턴']]];
-const init=()=>({fresh:false,mine:false,meister:'전체',msorg:'',status:'open',job:'전체',edu:'전체',hire:'전체',sort:'deadline',q:'',act:[],org:'',page:1,qsel:null,qmode:'thread'});
+const init=()=>({fresh:false,mine:false,meister:'전체',msorg:'',msBack:'',status:'open',job:'전체',edu:'전체',hire:'전체',sort:'deadline',q:'',act:[],org:'',page:1,qsel:null,qmode:'thread'});
 let st=init();
 const SIZE=6,KEY='jb-kw';
 let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||'[]').filter(x=>typeof x==='string')}catch(e){}
@@ -517,9 +517,9 @@ function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.status));
   $('cOpen').textContent=data.filter(isOpen).length;$('cClosed').textContent=data.filter(p=>!isOpen(p)).length;$('cQ').textContent=qs.length;
   $('chipBar').hidden=qna;$('listArea').hidden=qna;$('qa').hidden=!qna;
-  /* 파란색 기업 = 지금 켜 둔 조건 그대로 눌렀을 때 공고가 1건 이상 나오는 곳 */
-  const have=new Map();
-  if(st.meister==='1'){const keep=st.msorg;st.msorg='';for(const p of data)if(match(p)){const n=msOf(p.org).n;have.set(n,(have.get(n)||0)+1)}st.msorg=have.has(keep)?keep:''}
+  /* 기업별 공고 수(지금 켜 둔 조건 그대로): 진행 중이 있으면 파란색, 마감 공고만 있으면 보라색 */
+  const cntO=new Map(),cntC=new Map();
+  if(st.meister==='1'&&!qna){const ko=st.msorg,ks=st.status;st.msorg='';for(const [k,m] of [['open',cntO],['closed',cntC]]){st.status=k;for(const p of data)if(match(p)){const n=msOf(p.org).n;m.set(n,(m.get(n)||0)+1)}}st.status=ks;st.msorg=(ks==='open'?cntO:cntC).has(ko)?ko:''}
   const conds=[st.fresh?'새 공고(어제·오늘 등록)':'',st.meister==='1'?(st.msorg||'마이스터고 기업'):'',st.q.trim(),...st.act,st.org,...['job','edu','hire'].filter(k=>st[k]!=='전체').map(k=>st[k])].filter(Boolean);
   $('sum').innerHTML=conds.length?`<b>${esc(conds.join(' · '))}</b>`:'기관명 또는 직무를 검색해보세요!';
   if(qna){renderQ();return}
@@ -530,7 +530,9 @@ function render(){
    +`<button type="button" class="chip mine" id="specB">${ic('plus')}내 스펙 ${hasSpec()?specN():''}</button><button type="button" class="chip mine" id="mineB" aria-pressed="${st.mine}">내 가점 있는 공고</button>`+QUICK.slice(3).map(qb).join('')+`<button type="button" class="chip sel" id="sortR">${ic('sort')}${st.sort==='latest'?'최신 등록순':'마감 임박순'}</button>`;
   $('chips').scrollLeft=sx;requestAnimationFrame(chipNav);
   const list=sorted(data.filter(match));
-  if(st.meister==='1'){const more=!!(st.fresh||st.mine||st.q||st.act.length||st.org||st.job!=='전체'||st.edu!=='전체'||st.hire!=='전체');$('msNote').innerHTML=`<div class="ms"><b>자동화설비 마이스터고 대상 ${MEISTER.length}곳</b> · ${!have.size?(more?'지금 고른 조건에 맞는 공고가 있는 기업이 없어요. 다른 필터를 꺼 보세요.':'지금 공고가 있는 기업이 없어요.'):`파란색은 ${more?'지금 고른 조건에 맞는 ':'지금 '}${st.status==='open'?'':'마감된 '}공고가 있는 곳이에요. 숫자는 공고 수예요. 누르면 그 기업 공고만 보여요.`} ${MEISTER.map(([n,r])=>{const t=esc(n)+(r?' (학교장 추천)':'');return have.has(n)?`<button type="button" class="on${st.msorg===n?' pick':''}" data-msorg="${esc(n)}" aria-pressed="${st.msorg===n}">${t} ${have.get(n)}${st.msorg===n?' ✕':''}</button>`:`<span>${t}</span>`}).join('')}<small style="width:100%;color:#8fa3c8">${LOCAL.join('·')}은(는) 지방공기업이라 이 채용 정보(잡알리오)에 올라오지 않아요. 기관 홈페이지에서 확인하세요.</small></div>`}else $('msNote').innerHTML='';
+  if(st.meister==='1'){const more=!!(st.fresh||st.mine||st.q||st.act.length||st.org||st.job!=='전체'||st.edu!=='전체'||st.hire!=='전체');const opn=st.status==='open',pick=st.msorg,oth=pick?(opn?cntC:cntO).get(pick)||0:0;
+    const chip=([n,r])=>{const t=esc(n)+(r?' (학교장 추천)':''),o=cntO.get(n)||0,c=cntC.get(n)||0;if(!o&&!c)return `<span>${t}</span>`;const to=opn?(o?'open':'closed'):(c?'closed':'open'),on=pick===n;return `<button type="button" class="${to==='open'?'on':'cl'}${on?' pick':''}" data-msorg="${esc(n)}" data-to="${to}" aria-pressed="${on}">${t} ${to==='open'?o:'마감 '+c}${on?' ✕':''}</button>`};
+    $('msNote').innerHTML=`<div class="ms"><b>자동화설비 마이스터고 대상 ${MEISTER.length}곳</b> · ${!cntO.size&&!cntC.size?(more?'지금 고른 조건에 맞는 공고가 있는 기업이 없어요. 다른 필터를 꺼 보세요.':'지금 공고가 있는 기업이 없어요.'):`<i class="k on"></i>파란색은 진행 중 공고, <i class="k cl"></i>보라색은 최근 마감된 공고가 있는 곳이에요. 누르면 그 기업 공고만 보여요.${more?' (지금 고른 조건 기준)':''}`} ${MEISTER.map(chip).join('')}${oth?`<button type="button" class="${opn?'cl':'on'} oth" data-msorg="${esc(pick)}" data-to="${opn?'closed':'open'}" data-go="1">${esc(pick)} ${opn?'마감 공고':'진행 중 공고'} ${oth}건 보기 ›</button>`:''}<small style="width:100%;color:#8fa3c8">${LOCAL.join('·')}은(는) 지방공기업이라 이 채용 정보(잡알리오)에 올라오지 않아요. 기관 홈페이지에서 확인하세요.</small></div>`}else $('msNote').innerHTML='';
   const pages=Math.max(1,Math.ceil(list.length/SIZE));
   if(st.page>pages)st.page=pages;
   const view=list.slice((st.page-1)*SIZE,st.page*SIZE);
@@ -650,7 +652,7 @@ document.body.addEventListener('click',e=>{
   if(b.id==='specClr'){spec=blank();st.mine=false;renderSpec();render();return}
   if(b.id==='specDone'){readSpec();if(hasSpec())st.mine=true;$('spOv').hidden=true;st.page=1;render();return}
   if(b.id==='mineB'){if(!hasSpec()){renderSpec();$('spOv').hidden=false;return}st.mine=!st.mine;st.page=1;render();return}
-  if(d.s){st.status=d.s;st.page=1;if(d.s==='qna')loadQ()}
+  if(d.s){st.status=d.s;st.msBack='';st.page=1;if(d.s==='qna')loadQ()}
   else if(d.quick){if(d.quick==='all'){const s=st.status,so=st.sort;st=init();st.status=s;st.sort=so}else{st[d.quick]=st[d.quick]===d.v?'전체':d.v}st.page=1}
   else if(b.id==='cL'||b.id==='cR'){const c=$('chips');c.scrollLeft+=(b.id==='cR'?1:-1)*c.clientWidth*.7;return}
   else if(b.id==='sortB'||b.id==='sortR'){st.sort=st.sort==='latest'?'deadline':'latest';st.page=1}
@@ -660,7 +662,7 @@ document.body.addEventListener('click',e=>{
   else if(d.kw){const k=d.kw;st.act=st.act.includes(k)?st.act.filter(x=>x!==k):[...st.act,k];st.page=1}
   else if(d.del){saved=saved.filter(x=>x!==d.del);persist()}
   else if(d.sug){st.q=d.sug;$('q').value=d.sug;st.page=1}
-  else if(d.msorg){st.msorg=st.msorg===d.msorg?'':d.msorg;st.page=1}
+  else if(d.msorg){if(st.msorg===d.msorg&&!d.go){st.msorg='';if(st.msBack){st.status=st.msBack;st.msBack=''}}else{if(st.status!==d.to){st.msBack=st.msBack===d.to?'':st.msBack||st.status;st.status=d.to}st.msorg=d.msorg}st.page=1}
   else if(d.org){const s=st.status;st=init();st.status='open';st.org=d.org;$('board').scrollIntoView({behavior:'smooth'})}
   else if(d.q){st.qsel=d.q;st.qmode='thread';pend=[]}
   else if(b.id==='ask'){st.qmode='ask';pend=[]}
