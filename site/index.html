@@ -428,7 +428,7 @@ function judge(name,note='',pts=''){
   return res.sort((a,b)=>(a[0]===b[0]?v(b)-v(a):a[0]==='y'?-1:1))[0]||['n'];
 }
 /* 우리 학과 자격증: 공고의 가점 항목에 하나씩 대어 보고 받을 점수를 보여줌 */
-const TARGETS=[...LIC1.map(n=>({n,s:{lic:[n]}})),...LIC2.map(n=>({n,s:{lic:[n]}})),{n:'컴활 1급',s:{comp:1}},{n:'컴활 2급',s:{comp:2}},{n:'한국사 1급',s:{hist:1}},{n:'한국사 3급',s:{hist:3}}];
+const TARGETS=[...LIC1.map(n=>({n,s:{lic:[n]}})),...LIC2.map(n=>({n,s:{lic:[n]}})),{n:'컴활 1급',s:{comp:1}},{n:'컴활 2급',s:{comp:2}},{n:'한국사 1급',s:{hist:1}},{n:'한국사 2급',s:{hist:2}},{n:'한국사 3급',s:{hist:3}}];
 const TN={'신재생에너지발전설비기능사(태양광)':'신재생기능사(태양광)','반도체장비유지보수기능사':'반도체장비기능사','생산자동화산업기사':'생산자동화산업기사'};
 const mineT=t=>t.s.lic?spec.lic.includes(t.s.lic[0]):t.s.comp?spec.comp&&spec.comp<=t.s.comp:t.s.hist?spec.hist&&spec.hist<=t.s.hist:false;
 function forT(rows,t){const keep=spec;spec={...blank(),...t.s};let b=null;try{for(const r of rows){const j=judge(r.name,r.note,r.pts);if(j[0]==='n')continue;const pt=j[2]||r.pts,v=ptVal(pt),c={k:j[0],pts:pt||'공고 확인',v:v?v.v:-1};if(!b||(c.k==='y'&&b.k!=='y')||(c.k===b.k&&c.v>b.v))b=c}}finally{spec=keep}return b}
