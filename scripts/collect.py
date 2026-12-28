@@ -329,15 +329,22 @@ def gemini_one(key, item, doc_text, pdf, model):
     for k in AI_KEYS[1:]:
         v = a.get(k) or []
         out[k] = [str(x)[:120] for x in (v if isinstance(v, list) else [v])][:4]
-    out["certs"] = [{"name": str(c.get("name", ""))[:60], "pts": str(c.get("pts", ""))[:60], "note": str(c.get("note", ""))[:80]}
-                    for c in (a.get("certs") or []) if isinstance(c, dict) and c.get("name")][:12]
+    out["certs"] = [{"name": str(c.get("name", ""))[:220], "pts": str(c.get("pts", ""))[:120], "note": str(c.get("note", ""))[:200]}
+                    for c in (a.get("certs") or []) if isinstance(c, dict) and c.get("name")][:18]
     out["req"] = [str(x)[:120] for x in (a.get("req") or [])][:5]
     out["certMax"] = str(a.get("certMax") or "")[:80]
     out["certRule"] = str(a.get("certRule") or "")[:120]
     out["edu"] = str(a.get("edu") or "")[:10]
     out["eduWhy"] = str(a.get("eduWhy") or "")[:90]
     out["v"] = 2
+    out["nl"] = 1   # 자격증 이름을 자르지 않고 저장한 결과
     return out
+
+
+def cut_off(ai):
+    """예전에 자격증 이름·점수가 60자(설명 80자)에서 잘린 결과인지"""
+    return not ai.get("nl") and any(len(c.get("name", "")) >= 60 or len(c.get("pts", "")) >= 60 or len(c.get("note", "")) >= 80
+                                    for c in ai.get("certs") or [])
 
 
 def add_ai(items):
@@ -351,7 +358,7 @@ def add_ai(items):
     if not key:
         print("GEMINI_KEY가 없어 새 공고 AI 정리는 건너뜀")
         return
-    todo = sorted([it for it in items if "ai" not in it], key=lambda it: it["end"])[:MAX_AI]
+    todo = sorted([it for it in items if "ai" not in it or cut_off(it["ai"])], key=lambda it: ("ai" in it, it["end"]))[:MAX_AI]
     t0 = time.time()
     for it in todo:   # 마감 가까운 공고부터
         if time.time() - t0 > AI_BUDGET:
@@ -359,7 +366,13 @@ def add_ai(items):
             break
         try:
             txt, pdf = notice_doc(os.environ.get("ALIO_KEY", "").strip(), it["id"])
-            it["ai"] = gemini(key, it, txt, pdf)
+            old = it.get("ai")
+            if old and not txt and not pdf:
+                continue          # 다시 정리하는 건데 공고문을 못 읽었으면 예전 결과를 그대로 둠
+            got = gemini(key, it, txt, pdf)
+            if old and old.get("certs") and not got.get("certs"):
+                got["certs"] = old["certs"]
+            it["ai"] = got
             new += 1
         except urllib.error.HTTPError as e:
             body = e.read()[:300]
