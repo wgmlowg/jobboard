@@ -477,6 +477,9 @@ function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.status));
   $('cOpen').textContent=data.filter(isOpen).length;$('cClosed').textContent=data.filter(p=>!isOpen(p)).length;$('cQ').textContent=qs.length;
   $('chipBar').hidden=qna;$('listArea').hidden=qna;$('qa').hidden=!qna;
+  /* 파란색 기업 = 지금 켜 둔 조건 그대로 눌렀을 때 공고가 1건 이상 나오는 곳 */
+  const have=new Map();
+  if(st.meister==='1'){const keep=st.msorg;st.msorg='';for(const p of data)if(match(p)){const n=msOf(p.org).n;have.set(n,(have.get(n)||0)+1)}st.msorg=have.has(keep)?keep:''}
   const conds=[st.fresh?'새 공고(어제·오늘 등록)':'',st.meister==='1'?(st.msorg||'마이스터고 기업'):'',st.q.trim(),...st.act,st.org,...['job','edu','hire'].filter(k=>st[k]!=='전체').map(k=>st[k])].filter(Boolean);
   $('sum').innerHTML=conds.length?`<b>${esc(conds.join(' · '))}</b>`:'기관명 또는 직무를 검색해보세요!';
   if(qna){renderQ();return}
@@ -487,7 +490,7 @@ function render(){
    +`<button type="button" class="chip mine" id="specB">${ic('plus')}내 스펙 ${hasSpec()?specN():''}</button><button type="button" class="chip mine" id="mineB" aria-pressed="${st.mine}">내 가점 있는 공고</button>`+QUICK.slice(3).map(qb).join('')+`<button type="button" class="chip sel" id="sortR">${ic('sort')}${st.sort==='latest'?'최신 등록순':'마감 임박순'}</button>`;
   $('chips').scrollLeft=sx;requestAnimationFrame(chipNav);
   const list=sorted(data.filter(match));
-  if(st.meister==='1'){const have=new Set(data.filter(p=>(st.status==='open'?isOpen(p):!isOpen(p))&&msOf(p.org)).map(p=>msOf(p.org).n));$('msNote').innerHTML=`<div class="ms"><b>자동화설비 마이스터고 대상 ${MEISTER.length}곳</b> · 파란색은 지금 공고가 있는 곳이에요. 누르면 그 기업 공고만 보여요. ${MEISTER.map(([n,r])=>{const t=esc(n)+(r?' (학교장 추천)':'');return have.has(n)?`<button type="button" class="on${st.msorg===n?' pick':''}" data-msorg="${esc(n)}" aria-pressed="${st.msorg===n}">${t}${st.msorg===n?' ✕':''}</button>`:`<span>${t}</span>`}).join('')}<small style="width:100%;color:#8fa3c8">${LOCAL.join('·')}은(는) 지방공기업이라 이 채용 정보(잡알리오)에 올라오지 않아요. 기관 홈페이지에서 확인하세요.</small></div>`}else $('msNote').innerHTML='';
+  if(st.meister==='1'){const more=!!(st.fresh||st.mine||st.q||st.act.length||st.org||st.job!=='전체'||st.edu!=='전체'||st.hire!=='전체');$('msNote').innerHTML=`<div class="ms"><b>자동화설비 마이스터고 대상 ${MEISTER.length}곳</b> · ${!have.size?(more?'지금 고른 조건에 맞는 공고가 있는 기업이 없어요. 다른 필터를 꺼 보세요.':'지금 공고가 있는 기업이 없어요.'):`파란색은 ${more?'지금 고른 조건에 맞는 ':'지금 '}${st.status==='open'?'':'마감된 '}공고가 있는 곳이에요. 숫자는 공고 수예요. 누르면 그 기업 공고만 보여요.`} ${MEISTER.map(([n,r])=>{const t=esc(n)+(r?' (학교장 추천)':'');return have.has(n)?`<button type="button" class="on${st.msorg===n?' pick':''}" data-msorg="${esc(n)}" aria-pressed="${st.msorg===n}">${t} ${have.get(n)}${st.msorg===n?' ✕':''}</button>`:`<span>${t}</span>`}).join('')}<small style="width:100%;color:#8fa3c8">${LOCAL.join('·')}은(는) 지방공기업이라 이 채용 정보(잡알리오)에 올라오지 않아요. 기관 홈페이지에서 확인하세요.</small></div>`}else $('msNote').innerHTML='';
   const pages=Math.max(1,Math.ceil(list.length/SIZE));
   if(st.page>pages)st.page=pages;
   const view=list.slice((st.page-1)*SIZE,st.page*SIZE);
@@ -657,7 +660,7 @@ function extras(){
 }
 
 const initialJobId=new URLSearchParams(location.search).get('job');let deepLinkOpened=false;
-async function load(){today.setTime(Date.now());today.setHours(0,0,0,0);
+async function load(){const day=+today;today.setTime(Date.now());today.setHours(0,0,0,0);if(+today!==day){render();extras()}/* 날짜가 바뀌면 마감 공고를 바로 내림 */
   try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
     if(j.updated===UPDATED)return;UPDATED=j.updated;data=j.items.map(build);
     $('dataNote').textContent=`청년일자리 채용정보 API · 최근 갱신 ${j.updated}. ${QA_API?'질문·답변은 모든 기기에서 같이 봐요.':'질문·답변은 이 기기에만 저장됩니다.'}`;
