@@ -239,7 +239,7 @@ GEMINI_FALLBACK = [m for m in [GEMINI_MODEL, "gemini-flash-lite-latest", "gemini
 AI_BUDGET = float(os.environ.get("AI_BUDGET", "420"))   # 한 번 실행에서 AI 정리에 쓸 최대 시간(초)
 MAX_AI = int(os.environ.get("MAX_AI", "40"))      # 한 번 실행에 새로 정리할 최대 공고 수
 AI_GAP = float(os.environ.get("AI_GAP", "6"))     # 호출 간격(초). 무료 한도에 맞춰 천천히
-AI_KEYS = ("one", "qual", "more", "docs", "steps", "check")
+AI_KEYS = ("one", "more", "docs", "steps", "check")
 
 PROMPT = """너는 특성화고 취업지원부 선생님이야. 아래 공공기관 채용공고를 고등학생이 바로 이해하도록 정리해.
 규칙: 공고에 적힌 내용만 쓰고 추측하지 마. 합격 가능성, 커트라인, "안정권" 같은 판단은 절대 하지 마.
@@ -253,7 +253,11 @@ edu에는 갓 졸업하는 고등학생이 볼 학력 구분을 하나만 적어
 "대졸수준"(학력 제한이 없어도 대졸수준·대졸공채라고 적혀 있음), "조건"(모든 모집 분야가 경력·면허·전문자격·학위·만 50세 이상 등을 꼭 요구해 고졸 신입이 지원할 수 없음). 확실하지 않으면 빈 문자열.
 eduWhy에는 그렇게 본 근거를 공고 문구로 짧은 한 문장.
 필수 자격요건(없으면 지원 불가인 조건: 필수 자격증, 면허, 거주지, 연령, 경력 등)은 req에 따로 적어.
-JSON으로만 답해: {"one":"한 줄 요약","req":["필수 자격요건"],"qual":["지원 자격 핵심"],"more":["서류 가점·우대 받는 조건과 정도"],"docs":["준비할 서류"],"steps":["전형 단계 순서"],"check":["꼭 확인할 점"],
+req에는 지원서를 낼 수 없는 조건만 적어. 점수를 매기는 항목(자격 15점, 경력 15점 등), 우대사항, 가점은 req에 절대 넣지 마.
+모집 분야마다 조건이 다르면 "분야 이름: 조건"으로 나눠 적고, 조건이 없는 분야도 "제한 없음"이라고 적어.
+등록 장애인·보훈 대상자만 지원할 수 있거나, 특정 날짜까지 졸업해야 하면 req 맨 앞에 적어.
+자격증 분류표가 붙어 있으면 "기능사급"이라고 뭉뚱그리지 말고 표에 있는 자격증 이름을 등급별로 적고, 표에 없는 전기·승강기·신재생 등은 적지 마.
+JSON으로만 답해: {"one":"한 줄 요약","req":["필수 자격요건"],"more":["서류 가점·우대 받는 조건과 정도"],"docs":["준비할 서류"],"steps":["전형 단계 순서"],"check":["꼭 확인할 점"],
 "certs":[{"name":"자격증 이름(등급·점수 기준 포함, 예: 한국사능력검정시험 3급 이상)","pts":"가점(예: 서류 3점, 만점의 5%)","note":"인정 조건(예: 기능사 이상 인정)"}],
 "certMax":"자격증 가점 최대치(공고에 있으면, 없으면 빈 문자열)","certRule":"중복·상위 자격 인정 규칙(있으면)","edu":"고졸|학력무관|대졸수준|조건","eduWhy":"근거"}
 공고:
@@ -400,8 +404,15 @@ def merge_edu(items):
     for it in items:
         a = it.get("ai") or {}
         if str(it.get("id")) in fix:
-            it["ed"] = {**fix[str(it["id"])], "c": 1}
-        elif a.get("edu") in names and (it.get("ed") or {}).get("k") in ("any", "hs"):
+            f = dict(fix[str(it["id"])])
+            rq = f.pop("req", None)
+            if rq:
+                it["rq"] = rq          # 원문과 대조해 고친 필수 자격요건
+            if f.get("k"):
+                it["ed"] = {**f, "c": 1}
+        if (it.get("ed") or {}).get("c") == 1:
+            continue
+        if a.get("edu") in names and (it.get("ed") or {}).get("k") in ("any", "hs"):
             it["ed"] = {"k": names[a["edu"]], "w": a.get("eduWhy") or ""}
 
 

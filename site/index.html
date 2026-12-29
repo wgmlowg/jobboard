@@ -125,7 +125,7 @@ nav.top a:hover,nav.top button:hover{background:rgba(255,255,255,.08)}
 .card .tt{display:block;font-size:15px;color:#33415c;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tg{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:7px;background:#eef2f8;color:#3b4a66;margin:0 4px 4px 0}
 .tg.hs,.tg.e-hs{background:#e3f0ff;color:var(--blue)}
-.tg.e-hs{background:var(--blue);color:#fff}.tg.e-any{background:#e3f0ff;color:#1a56c4}.tg.e-univ,.tg.e-deg{background:#ece6fb;color:#5b3aa8}.tg.e-hard{background:#fde8e4;color:#a8321c}
+.tg.e-hs{background:var(--blue);color:#fff}.tg.e-any{background:#e3f0ff;color:#1a56c4}.tg.e-univ,.tg.e-deg{background:#ece6fb;color:#5b3aa8}.tg.e-hard{background:#fde8e4;color:#a8321c}.tg.dis{background:#fff0d6;color:#8a5200}
 .tg.nw{background:var(--red);color:#fff}
 .tg.gp{background:#fff4d6;color:#8a5a00}
 .tg.me{background:#dff7ea;color:#0b7a46}
@@ -378,6 +378,8 @@ const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg
 const toJobs=(ncs,t)=>{const o=[];for(const n of ncs){if(n==='전기.전자')o.push(/전자|통신|AMI|계측|제어/.test(t)?'전자·통신':'전기');else if(n==='정보통신')o.push('전자·통신');else if(n==='기계')o.push('기계');else if(n==='환경.에너지.안전')o.push('환경·안전');else if(n==='건설')o.push('건설');else if(n==='경영.회계.사무')o.push('사무')}return [...new Set(o)]};
 /* 학력 표시: 공고에 고졸이 적힌 것만 '고졸 가능', 제한 없음은 '학력무관'으로 따로 */
 const EDN={hs:'고졸 가능',any:'학력무관',univ:'대졸수준',deg:'대졸 이상',hard:'경력·자격 필요'};
+/* 장애인만 지원할 수 있는 공고 (여러 분야를 함께 뽑는 공고는 제외) */
+const DIS=t=>!/ 및 /.test(t||'')&&/장애인\s*(제한|전형|특별)|\((체험형\s*인턴\s*)?장애인?\)/.test(t||'');
 const edOf=r=>r.ed&&EDN[r.ed.k]?r.ed:{k:/^경력$/.test((r.kind||'').trim())?'hard':/학력무관/.test(r.edu)?'any':/고졸|중졸/.test(r.edu)?'hs':'deg',w:''};
 const eduS=ed=>ed.k==='univ'?['대졸수준','대졸 이상']:[EDN[ed.k]];
 /* 원문 링크: 회사가 그 공고 주소를 올렸으면 회사 페이지, 첫 화면만 있거나 없으면 잡알리오의 그 공고 페이지 */
@@ -388,7 +390,7 @@ const fixUrl=u=>{u=(u||'').trim();if(/^https?:\/\//.test(u))return u;if(/^[\w-]+
 let data=[],UPDATED='';
 const TAGRX=[['보훈',/취업지원대상|국가유공|보훈/],['장애인',/장애인/],['저소득',/저소득|기초생활|한부모|차상위/],['북한이탈',/북한이탈/],['다문화',/다문화/],['자립준비청년',/자립준비/],['지역인재',/지역인재|이전지역/],['고졸',/고졸/]];
 const tagsOf=r=>{const t=[...(r.gTags||[])],x=((r.ai&&r.ai.more)||[]).join(' ');for(const [k,rx] of TAGRX)if(!t.includes(k)&&rx.test(x))t.push(k);return t};
-const build=r=>{const ncs=sp(r.ncs),edu=sp(r.edu);return{id:r.id,org:r.org,code:r.code||'',title:r.title,start:ymd(r.start),end:ymd(r.end),eduRaw:edu,ed:edOf(r),edu:eduS(edOf(r)),hire:sp(r.hire),ncs,jobs:toJobs(ncs,r.title),region:r.region,kind:r.kind,n:r.n,url:fixUrl(r.url),gTags:tagsOf(r),certs:r.certs||[],pts:r.pts||[],cp:r.cp||[],ai:r.ai||null,cv:r.cv||null,reqRaw:r.reqRaw||''}};
+const build=r=>{const ncs=sp(r.ncs),edu=sp(r.edu);return{id:r.id,org:r.org,code:r.code||'',title:r.title,start:ymd(r.start),end:ymd(r.end),eduRaw:edu,ed:edOf(r),edu:eduS(edOf(r)),hire:sp(r.hire),ncs,jobs:toJobs(ncs,r.title),region:r.region,kind:r.kind,n:r.n,url:fixUrl(r.url),gTags:tagsOf(r),certs:r.certs||[],pts:r.pts||[],cp:r.cp||[],ai:r.ai||null,cv:r.cv||null,reqRaw:r.reqRaw||'',rq:r.rq||null,dis:DIS(r.title)}};
 const GL={'보훈':'취업지원대상자(보훈)','장애인':'장애인','저소득':'저소득·기초생활','북한이탈':'북한이탈주민','다문화':'다문화가족','자립준비청년':'자립준비청년','지역인재':'지역인재·지역주민','자격증':'자격증 우대','한국사':'한국사 자격','경력':'관련 경력','고졸':'고졸(예정)자'};
 const SPECS=['고졸','자립준비청년','저소득','보훈','장애인','다문화','북한이탈','지역인재','경력'];
 const LIC1=['전기기능사','신재생에너지발전설비기능사(태양광)','설비보전기능사','승강기기능사','철도전기신호기능사','반도체장비유지보수기능사'];
@@ -541,7 +543,7 @@ function renderQ(){
   if(pend.length)showPend();
 }
 
-const card=p=>{const d=days(p);return `<div class="card"><button type="button" data-id="${p.id}" style="display:contents" aria-label="${esc(p.org)} 공고 열기">${logo(p.org,p.code)}<span><b class="on">${esc(p.org)}</b><span class="tt">${esc(p.title)}</span>${isNew(p)?'<span class="tg nw">새 공고</span>':''}${(m=>m?`<span class="tg ms2">마이스터고${m.r?' · 학교장 추천':''}</span>`:'')(msOf(p.org))}<span class="tg e-${p.ed.k}">${EDN[p.ed.k]}</span>${hasSpec()?myTag(p):p.gTags.length?`<span class="tg gp">가점 ${p.gTags.length}</span>`:''}${[...p.jobs.slice(0,2),...p.hire.slice(0,1)].map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</span></button><span class="side"><span class="due">${ic('cal')}<span>~ ${fmt(p.end)}<small class="${d<=3&&d>=0?'soon':''}">${dday(p)}${p.region?' · '+esc(p.region):''}</small></span></span><button type="button" class="go" data-id="${p.id}">공고 보기 ${ic('right')}</button></span></div>`};
+const card=p=>{const d=days(p);return `<div class="card"><button type="button" data-id="${p.id}" style="display:contents" aria-label="${esc(p.org)} 공고 열기">${logo(p.org,p.code)}<span><b class="on">${esc(p.org)}</b><span class="tt">${esc(p.title)}</span>${isNew(p)?'<span class="tg nw">새 공고</span>':''}${(m=>m?`<span class="tg ms2">마이스터고${m.r?' · 학교장 추천':''}</span>`:'')(msOf(p.org))}<span class="tg e-${p.ed.k}">${EDN[p.ed.k]}</span>${p.dis?'<span class="tg dis">장애인 전형</span>':''}${hasSpec()?myTag(p):p.gTags.length?`<span class="tg gp">가점 ${p.gTags.length}</span>`:''}${[...p.jobs.slice(0,2),...p.hire.slice(0,1)].map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</span></button><span class="side"><span class="due">${ic('cal')}<span>~ ${fmt(p.end)}<small class="${d<=3&&d>=0?'soon':''}">${dday(p)}${p.region?' · '+esc(p.region):''}</small></span></span><button type="button" class="go" data-id="${p.id}">공고 보기 ${ic('right')}</button></span></div>`};
 
 function chipNav(){const c=$('chips');if(!c)return;$('cL').disabled=c.scrollLeft<4;$('cR').disabled=c.scrollLeft+c.clientWidth>=c.scrollWidth-4}
 function render(){
@@ -585,7 +587,7 @@ function gbox(p){
   const m=myMatch(p);
   return `<div class="gbox"><h3>서류 가점·우대 ${hasSpec()?`<small style="color:#0b7a46">내가 받을 수 있는 것 ${sureN(m)}개${m.length>sureN(m)?` · 확인 필요 ${m.length-sureN(m)}개`:''}</small>`:`<button type="button" id="specB2">내 스펙 넣기</button>`}</h3><div class="gt">${p.gTags.map(t=>`<span class="${spec.tags.includes(t)?'on':''}">${esc(GL[t]||t)}</span>`).join('')}${p.certs.map(c=>`<span class="${judge(c)[0]==='y'?'on':''}">${esc(c)}</span>`).join('')}</div>${p.pts.length?`<ul>${p.pts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}<p class="warn">공고 요약에서 뽑은 내용이에요. 정확한 점수와 증빙 서류는 원문 공고문에서 꼭 확인하세요.</p></div>`;
 }
-function rbox(p){const r=(p.cv&&p.cv.req)||(p.ai&&p.ai.req&&p.ai.req.length&&p.ai.req)||[];if(!r.length){if(!p.reqRaw)return '';return `<div class="gbox" style="background:#f4f7fc;border-color:#d5def0"><h3>필수 자격요건 <span class="tg">공고 요약 원문</span></h3><p style="margin:0;font-size:15px">${esc(p.reqRaw)}${p.reqRaw.length>=220?'…':''}</p></div>`}
+function rbox(p){const r=p.rq||(p.cv&&p.cv.req)||(p.ai&&p.ai.req&&p.ai.req.length&&p.ai.req)||[];if(!r.length){if(!p.reqRaw)return '';return `<div class="gbox" style="background:#f4f7fc;border-color:#d5def0"><h3>필수 자격요건 <span class="tg">공고 요약 원문</span></h3><p style="margin:0;font-size:15px">${esc(p.reqRaw)}${p.reqRaw.length>=220?'…':''}</p></div>`}
   return `<div class="gbox" style="background:#f4f7fc;border-color:#d5def0"><h3>필수 자격요건</h3><ul style="color:var(--ink)">${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
 function cbox(p){
   const rows=certRows(p),cv=p.cv&&!p.cv.unread?p.cv:null;
@@ -640,14 +642,14 @@ ${ws?'필요하면 웹에서 이 공고의 원문(기관 채용 페이지나 공
 공고: ${JSON.stringify(info)}
 학생 스펙: ${JSON.stringify(me)}
 아래 JSON 하나만 답해. 다른 글은 쓰지 마.
-{"one":"한 줄 요약","qual":["지원 자격 핵심, 3개 이하"],"mine":["이 학생이 받을 수 있는 가점과 정도"],"more":["추가로 챙기면 유리한 가점·우대"],"docs":["준비할 서류"],"steps":["전형 단계 순서"],"check":["꼭 확인할 점"]}`;
+{"one":"한 줄 요약","mine":["이 학생이 받을 수 있는 가점과 정도"],"more":["추가로 챙기면 유리한 가점·우대"],"docs":["준비할 서류"],"steps":["전형 단계 순서"],"check":["꼭 확인할 점"]}`;
   try{
     const r=await sampleFn(prompt,ws?{webSearch:true}:{});
     const m=(r.text||'').match(/\{[\s\S]*\}/);const j=m?JSON.parse(m[0]):null;
     if(!j)throw {message:'형식'};
     const src=(r.sources||[]).filter(s=>/^https:\/\//.test(s.url||'')).slice(0,3);
     if(!$('aiOut'))return;
-    $('aiOut').innerHTML=`<p class="one">${esc(j.one||'')}</p>${L('지원 자격',j.qual)}${L(hasSpec()?'내가 받을 수 있는 가점':'가점 받는 조건',j.mine)}${L('추가로 챙기면 좋은 것',j.more)}${L('준비할 서류',j.docs)}${L('전형 단계',j.steps)}${L('꼭 확인할 점',j.check)}${src.length?`<p class="src">참고한 곳: ${src.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join(' · ')}</p>`:''}<p class="warn">AI가 정리한 내용이라 틀릴 수 있어요. 지원 전에 원문 공고문을 꼭 확인하세요.</p>`;
+    $('aiOut').innerHTML=`<p class="one">${esc(j.one||'')}</p>${L(hasSpec()?'내가 받을 수 있는 가점':'가점 받는 조건',j.mine)}${L('추가로 챙기면 좋은 것',j.more)}${L('준비할 서류',j.docs)}${L('전형 단계',j.steps)}${L('꼭 확인할 점',j.check)}${src.length?`<p class="src">참고한 곳: ${src.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join(' · ')}</p>`:''}<p class="warn">AI가 정리한 내용이라 틀릴 수 있어요. 지원 전에 원문 공고문을 꼭 확인하세요.</p>`;
   }catch(e){
     if(!$('aiOut'))return;
     const msg=e&&e.code==='not_granted'?'AI 사용이 허용되지 않았어요.':e&&e.code==='rate_limited'?'잠시 후 다시 눌러 주세요.':'정리하지 못했어요. 다시 눌러 주세요.';
@@ -656,14 +658,14 @@ ${ws?'필요하면 웹에서 이 공고의 원문(기관 채용 페이지나 공
 }
 
 function aiStatic(p){const a=p.ai,m=hasSpec()?myMatch(p):[];
-  return `<div class="aibox"><h3>AI 공고 정리</h3><div class="ai"><p class="one">${esc(a.one)}</p>${L('지원 자격',a.qual)}${m.length?L('내가 받을 수 있는 가점',m.map(t=>GL[t]||t)):''}${L('서류 가점·우대',a.more)}${L('준비할 서류',a.docs)}${L('전형 단계',a.steps)}${L('꼭 확인할 점',a.check)}<p class="warn">Gemini가 공고 내용을 정리한 것이라 틀릴 수 있어요. 지원 전에 원문 공고문을 꼭 확인하세요.</p></div></div>`}
+  return `<div class="aibox"><h3>AI 공고 정리</h3><div class="ai"><p class="one">${esc(a.one)}</p>${m.length?L('내가 받을 수 있는 가점',m.map(t=>GL[t]||t)):''}${L('서류 가점·우대',a.more)}${L('준비할 서류',a.docs)}${L('전형 단계',a.steps)}${L('꼭 확인할 점',a.check)}<p class="warn">Gemini가 공고 내용을 정리한 것이라 틀릴 수 있어요. 지원 전에 원문 공고문을 꼭 확인하세요.</p></div></div>`}
 
 /* 상세 */
 function openDet(id){
   const p=data.find(x=>x.id===id);if(!p)return;
   const src=srcOf(p);
   $('det').innerHTML=`<div class="sh">${logo(p.org,p.code)}<div><span class="tg ${isOpen(p)?'hs':''}">${isOpen(p)?'진행 중 · '+dday(p):'마감'}</span><h2>${esc(p.title)}</h2></div><button type="button" class="x" data-close aria-label="닫기">×</button></div>
-  <dl class="info"><dt>기관</dt><dd>${esc(p.org)}</dd><dt>접수 기간</dt><dd>${fmt(p.start)} ~ ${fmt(p.end)}</dd><dt>직무</dt><dd>${esc(p.jobs.join(', ')||'기타')}</dd><dt>학력</dt><dd><span class="tg e-${p.ed.k}">${EDN[p.ed.k]}</span> ${esc(p.ed.w||(p.ed.k==='any'?'학력 제한이 없어 고졸도 지원할 수 있어요. 고졸 전형은 아니에요.':p.eduRaw.join(', ')))}</dd><dt>고용형태</dt><dd>${esc(p.hire.join(', '))}</dd><dt>채용</dt><dd>${esc(p.kind)}${p.n?' · '+p.n+'명':''}</dd><dt>근무지</dt><dd>${esc(p.region)}</dd></dl>
+  <dl class="info"><dt>기관</dt><dd>${esc(p.org)}</dd><dt>접수 기간</dt><dd>${fmt(p.start)} ~ ${fmt(p.end)}</dd><dt>직무</dt><dd>${esc(p.jobs.join(', ')||'기타')}</dd>${p.dis?'<dt>지원 대상</dt><dd><span class="tg dis">장애인 전형</span> 등록 장애인만 지원할 수 있어요.</dd>':''}<dt>학력</dt><dd><span class="tg e-${p.ed.k}">${EDN[p.ed.k]}</span> ${esc(p.ed.w||(p.ed.k==='any'?'학력 제한이 없어 고졸도 지원할 수 있어요. 고졸 전형은 아니에요.':p.eduRaw.join(', ')))}</dd><dt>고용형태</dt><dd>${esc(p.hire.join(', '))}</dd><dt>채용</dt><dd>${esc(p.kind)}${p.n?' · '+p.n+'명':''}</dd><dt>근무지</dt><dd>${esc(p.region)}</dd></dl>
   ${rbox(p)}${gbox(p)}${cbox(p)}${p.ai?aiStatic(p):sampleFn?`<div class="aibox"><h3>AI 공고 정리</h3><div id="aiOut" class="ai"><p class="hint" style="margin:0 0 10px">지원 자격, 받을 수 있는 가점, 준비 서류, 전형 단계를 한눈에 정리해요.</p><button type="button" class="aibtn" id="aiB" data-ai="${p.id}">AI로 정리하기</button></div></div>`:''}<div class="dfoot"><div class="qrc" id="qrc"></div><p>휴대폰 카메라로 찍으면<br>${src.alio?'이 공고의 잡알리오 페이지가 열려요.<br><small>공고문 파일도 거기서 받을 수 있어요.</small>':'원문 공고가 열려요.'}</p><div class="dbt"><a class="go" href="${esc(src.main)}" target="_blank" rel="noopener">원문 공고 열기 ${ic('right')}</a>${src.alio?(src.home?`<a class="sub2" href="${esc(src.home)}" target="_blank" rel="noopener">회사 홈페이지</a>`:''):`<a class="sub2" href="${esc(alioUrl(p.id))}" target="_blank" rel="noopener">잡알리오에서 보기</a>`}</div></div>`;
   $('detOv').hidden=false;
   if(window.QRCode){try{new QRCode($('qrc'),{text:src.main,width:216,height:216,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
