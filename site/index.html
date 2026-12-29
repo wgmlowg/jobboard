@@ -302,7 +302,8 @@ dl.info dt{font-weight:700;color:var(--sub)}dl.info dd{margin:0;font-weight:500}
 .qrc{width:120px;height:120px;background:#fff;border-radius:10px;padding:6px;flex:none;display:grid;place-items:center}
 .qrc img,.qrc canvas{width:108px!important;height:108px!important}
 .dfoot p{margin:0;flex:1 1 200px;color:var(--sub);font-size:15px}
-.dfoot .go{min-height:56px;font-size:17px}
+.dfoot .go{min-height:56px;font-size:17px;justify-content:center}
+.dbt{display:flex;flex-direction:column;gap:8px}.sub2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #c9d6ea;background:#fff;color:#1a56c4;font-weight:700;font-size:15px;text-decoration:none}
 .sbar{display:flex;gap:8px;margin-bottom:14px}
 .sbar input{flex:1;min-height:56px;border-radius:14px;border:2px solid var(--blue);padding:0 16px;font:inherit;font-size:18px;color:var(--ink)}
 .sbar button{min-height:56px;padding:0 16px;border-radius:14px;border:1px solid #c9d4e6;background:#fff;font-weight:700;color:var(--ink)}
@@ -379,6 +380,10 @@ const toJobs=(ncs,t)=>{const o=[];for(const n of ncs){if(n==='전기.전자')o.p
 const EDN={hs:'고졸 가능',any:'학력무관',univ:'대졸수준',deg:'대졸 이상',hard:'경력·자격 필요'};
 const edOf=r=>r.ed&&EDN[r.ed.k]?r.ed:{k:/^경력$/.test((r.kind||'').trim())?'hard':/학력무관/.test(r.edu)?'any':/고졸|중졸/.test(r.edu)?'hs':'deg',w:''};
 const eduS=ed=>ed.k==='univ'?['대졸수준','대졸 이상']:[EDN[ed.k]];
+/* 원문 링크: 회사가 그 공고 주소를 올렸으면 회사 페이지, 첫 화면만 있거나 없으면 잡알리오의 그 공고 페이지 */
+const alioUrl=id=>'https://job.alio.go.kr/recruitview.do?idx='+encodeURIComponent(id);
+const isHome=u=>{try{const x=new URL(u);return /^\/*$/.test(x.pathname)&&!x.search&&!/^#.{2,}/.test(x.hash)}catch(e){return true}};
+const srcOf=p=>{const own=p.url&&!isHome(p.url);return{main:own?p.url:alioUrl(p.id),alio:!own,home:!own&&p.url?p.url:''}};
 const fixUrl=u=>{u=(u||'').trim();if(/^https?:\/\//.test(u))return u;if(/^[\w-]+(\.[\w-]+)+/.test(u))return 'https://'+u;return ''};
 let data=[],UPDATED='';
 const TAGRX=[['보훈',/취업지원대상|국가유공|보훈/],['장애인',/장애인/],['저소득',/저소득|기초생활|한부모|차상위/],['북한이탈',/북한이탈/],['다문화',/다문화/],['자립준비청년',/자립준비/],['지역인재',/지역인재|이전지역/],['고졸',/고졸/]];
@@ -656,11 +661,12 @@ function aiStatic(p){const a=p.ai,m=hasSpec()?myMatch(p):[];
 /* 상세 */
 function openDet(id){
   const p=data.find(x=>x.id===id);if(!p)return;
+  const src=srcOf(p);
   $('det').innerHTML=`<div class="sh">${logo(p.org,p.code)}<div><span class="tg ${isOpen(p)?'hs':''}">${isOpen(p)?'진행 중 · '+dday(p):'마감'}</span><h2>${esc(p.title)}</h2></div><button type="button" class="x" data-close aria-label="닫기">×</button></div>
   <dl class="info"><dt>기관</dt><dd>${esc(p.org)}</dd><dt>접수 기간</dt><dd>${fmt(p.start)} ~ ${fmt(p.end)}</dd><dt>직무</dt><dd>${esc(p.jobs.join(', ')||'기타')}</dd><dt>학력</dt><dd><span class="tg e-${p.ed.k}">${EDN[p.ed.k]}</span> ${esc(p.ed.w||(p.ed.k==='any'?'학력 제한이 없어 고졸도 지원할 수 있어요. 고졸 전형은 아니에요.':p.eduRaw.join(', ')))}</dd><dt>고용형태</dt><dd>${esc(p.hire.join(', '))}</dd><dt>채용</dt><dd>${esc(p.kind)}${p.n?' · '+p.n+'명':''}</dd><dt>근무지</dt><dd>${esc(p.region)}</dd></dl>
-  ${rbox(p)}${gbox(p)}${cbox(p)}${p.ai?aiStatic(p):sampleFn?`<div class="aibox"><h3>AI 공고 정리</h3><div id="aiOut" class="ai"><p class="hint" style="margin:0 0 10px">지원 자격, 받을 수 있는 가점, 준비 서류, 전형 단계를 한눈에 정리해요.</p><button type="button" class="aibtn" id="aiB" data-ai="${p.id}">AI로 정리하기</button></div></div>`:''}<div class="dfoot">${p.url?`<div class="qrc" id="qrc"></div><p>휴대폰 카메라로 찍으면<br>원문 공고가 열려요.</p><a class="go" href="${esc(p.url)}" target="_blank" rel="noopener">원문 공고 열기 ${ic('right')}</a>`:'<p>원문 주소가 등록되지 않은 공고예요. 기관 홈페이지에서 확인하세요.</p>'}</div>`;
+  ${rbox(p)}${gbox(p)}${cbox(p)}${p.ai?aiStatic(p):sampleFn?`<div class="aibox"><h3>AI 공고 정리</h3><div id="aiOut" class="ai"><p class="hint" style="margin:0 0 10px">지원 자격, 받을 수 있는 가점, 준비 서류, 전형 단계를 한눈에 정리해요.</p><button type="button" class="aibtn" id="aiB" data-ai="${p.id}">AI로 정리하기</button></div></div>`:''}<div class="dfoot"><div class="qrc" id="qrc"></div><p>휴대폰 카메라로 찍으면<br>${src.alio?'이 공고의 잡알리오 페이지가 열려요.<br><small>공고문 파일도 거기서 받을 수 있어요.</small>':'원문 공고가 열려요.'}</p><div class="dbt"><a class="go" href="${esc(src.main)}" target="_blank" rel="noopener">원문 공고 열기 ${ic('right')}</a>${src.alio?(src.home?`<a class="sub2" href="${esc(src.home)}" target="_blank" rel="noopener">회사 홈페이지</a>`:''):`<a class="sub2" href="${esc(alioUrl(p.id))}" target="_blank" rel="noopener">잡알리오에서 보기</a>`}</div></div>`;
   $('detOv').hidden=false;
-  if(p.url&&window.QRCode){try{new QRCode($('qrc'),{text:p.url,width:216,height:216,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+  if(window.QRCode){try{new QRCode($('qrc'),{text:src.main,width:216,height:216,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
   $('det').querySelector('.x').focus();
 }
 const closeAll=()=>{$('infOv').hidden=true;$('imgOv').hidden=true;$('detOv').hidden=true;$('srOv').hidden=true;$('spOv').hidden=true};
