@@ -54,8 +54,36 @@ function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
+/**
+ * 시연 리모컨(발표용): 연결 코드마다 '몇 번 공고를 언제 보냈는지'만 잠깐(최대 6시간) 기억함.
+ * 글 내용은 받지 않으므로 이 길로는 정해 둔 시연용 공고만 띄울 수 있음.
+ */
+const DEMO_CODE = /^[A-Z2-9]{8}$/, DEMO_KEEP = 21600;
+function demo_(b) {
+  const code = String(b.demo || '');
+  if (!DEMO_CODE.test(code)) return { ok: false, error: 'bad code' };
+  const c = CacheService.getScriptCache(), k = 'demo:' + code, dk = k + ':d', now = Date.now();
+  if (b.op === 'demoSend') c.put(k, JSON.stringify({ n: now, i: Math.max(0, Math.min(9, Number(b.i) || 0)) }), DEMO_KEEP);
+  if (b.op === 'demoClear') c.put(k, JSON.stringify({ n: now, i: -1 }), DEMO_KEEP);
+  if (b.op === 'demoEnd') c.put(k, JSON.stringify({ n: now, i: -2 }), DEMO_KEEP);
+  const st = JSON.parse(c.get(k) || '{"n":0,"i":-1}'), devs = JSON.parse(c.get(dk) || '{}');
+  const d = String(b.d || '').replace(/[^a-z0-9]/g, '').slice(0, 12);
+  if (d) {   // 받는 기기: 연결 상태를 남김
+    const me = devs[d] || {}, g = Number(b.g) || 0, p = b.p === '1' ? 1 : 0;
+    if (now - (me.t || 0) > 6000 || me.g !== g || me.p !== p) {
+      Object.keys(devs).forEach(x => { if (now - devs[x].t > 90000) delete devs[x]; });
+      if (devs[d] || Object.keys(devs).length < 40) devs[d] = { t: now, g: g, p: p };
+      c.put(dk, JSON.stringify(devs), DEMO_KEEP);
+    }
+    return { ok: true, n: st.n, i: st.i, now: now };
+  }
+  const on = Object.keys(devs).map(x => devs[x]).filter(x => now - x.t < 25000);
+  return { ok: true, n: st.n, i: st.i, now: now, on: on.length, allow: on.filter(x => x.p).length, got: on.filter(x => x.g === st.n).length };
+}
+
 /** 목록: 지워지지 않은 질문과 답변 */
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.demo) return out_(demo_({ demo: e.parameter.demo, d: e.parameter.d, g: e.parameter.g, p: e.parameter.p }));
   const rows = sheet_().getDataRange().getValues().slice(1).filter(r => r[0] && !r[6]);
   const qs = {}, ans = [];
   rows.forEach(r => {
@@ -71,6 +99,7 @@ function doGet() {
 function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad json' }); }
+  if (/^demo/.test(String(b.op || ''))) return out_(demo_({ op: b.op, demo: b.demo, i: b.i }));
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {

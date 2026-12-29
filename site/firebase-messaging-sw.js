@@ -31,13 +31,32 @@ messaging.onBackgroundMessage(payload => {
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => event.waitUntil(clients.claim()));
 
-// 시연 모드(demo.js): 그 기기에서만 몇 초 뒤 알림을 띄움
+// 시연(demo.js): 리모컨과 연결한 기기에서, 화면이 가려진 동안(최대 4분 반) 대신 신호를 기다렸다가 알림을 띄움
+let demoRun = 0;
+const demoPut = v => caches.open("jb-demo").then(c => c.put("last", new Response(JSON.stringify(v))));
+const demoGet = () => caches.open("jb-demo").then(c => c.match("last")).then(r => r ? r.json() : null).catch(() => null);
+async function demoWatch(m) {
+  const run = ++demoRun, until = Date.now() + 27e4;
+  while (run === demoRun && Date.now() < until) {
+    try {
+      const last = (await demoGet() || {}).n || 0;
+      const j = await (await fetch(m.api + "&g=" + last, { cache: "no-store" })).json();
+      if (run !== demoRun) return;
+      if (j.ok && j.n && j.n !== last) {
+        await demoPut({ n: j.n, i: j.i, at: Date.now() - (j.now - j.n) });
+        const note = m.notes[j.i];
+        if (note) await self.registration.showNotification(note.title, note.options);
+        await fetch(m.api + "&g=" + j.n, { cache: "no-store" }).catch(() => {});
+        if (j.i === -2) return;
+      }
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 2500));
+  }
+}
 self.addEventListener("message", event => {
   const m = event.data || {};
-  if (m.type !== "jb-demo") return;
-  if (event.ports[0]) event.ports[0].postMessage("ok");
-  event.waitUntil(new Promise(r => setTimeout(r, Math.min(Number(m.delay) || 0, 20000)))
-    .then(() => self.registration.showNotification(m.title, m.options)));
+  if (m.type === "jb-demo-watch") event.waitUntil(demoWatch(m));
+  if (m.type === "jb-demo-stop") demoRun++;
 });
 
 self.addEventListener("notificationclick", event => {
