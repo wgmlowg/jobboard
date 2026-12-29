@@ -390,7 +390,7 @@ const fixUrl=u=>{u=(u||'').trim();if(/^https?:\/\//.test(u))return u;if(/^[\w-]+
 let data=[],UPDATED='';
 const TAGRX=[['보훈',/취업지원대상|국가유공|보훈/],['장애인',/장애인/],['저소득',/저소득|기초생활|한부모|차상위/],['북한이탈',/북한이탈/],['다문화',/다문화/],['자립준비청년',/자립준비/],['지역인재',/지역인재|이전지역/],['고졸',/고졸/]];
 const tagsOf=r=>{const t=[...(r.gTags||[])],x=((r.ai&&r.ai.more)||[]).join(' ');for(const [k,rx] of TAGRX)if(!t.includes(k)&&rx.test(x))t.push(k);return t};
-const build=r=>{const ncs=sp(r.ncs),edu=sp(r.edu);return{id:r.id,org:r.org,code:r.code||'',title:r.title,start:ymd(r.start),end:ymd(r.end),eduRaw:edu,ed:edOf(r),edu:eduS(edOf(r)),hire:sp(r.hire),ncs,jobs:toJobs(ncs,r.title),region:r.region,kind:r.kind,n:r.n,url:fixUrl(r.url),gTags:tagsOf(r),certs:r.certs||[],pts:r.pts||[],cp:r.cp||[],ai:r.ai||null,cv:r.cv||null,reqRaw:r.reqRaw||'',rq:r.rq||null,lk:r.lk||'',dis:DIS(r.title)}};
+const build=r=>{const ncs=sp(r.ncs),edu=sp(r.edu);return{id:r.id,org:r.org,code:r.code||'',title:r.title,start:ymd(r.start),end:ymd(r.end),eduRaw:edu,ed:edOf(r),edu:eduS(edOf(r)),hire:sp(r.hire),ncs,jobs:toJobs(ncs,r.title),region:r.region,kind:r.kind,n:r.n,url:fixUrl(r.url),gTags:tagsOf(r),certs:r.certs||[],pts:r.pts||[],cp:r.cp||[],ai:r.ai||null,cv:r.cv||null,reqRaw:r.reqRaw||'',rq:r.rq||null,lk:r.lk||'',demo:!!r.demo,dis:DIS(r.title)}};
 const GL={'보훈':'취업지원대상자(보훈)','장애인':'장애인','저소득':'저소득·기초생활','북한이탈':'북한이탈주민','다문화':'다문화가족','자립준비청년':'자립준비청년','지역인재':'지역인재·지역주민','자격증':'자격증 우대','한국사':'한국사 자격','경력':'관련 경력','고졸':'고졸(예정)자'};
 const SPECS=['고졸','자립준비청년','저소득','보훈','장애인','다문화','북한이탈','지역인재','경력'];
 const LIC1=['전기기능사','신재생에너지발전설비기능사(태양광)','설비보전기능사','승강기기능사','철도전기신호기능사','반도체장비유지보수기능사'];
@@ -499,7 +499,7 @@ let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||'[]').filter(x=>typ
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
 const txt=p=>[p.title,p.org,p.region,...p.jobs,...p.edu,...p.hire].join(' ').toLowerCase();
 const allIn=(p,s)=>{const t=txt(p);return s.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.includes(w))};
-const match=p=>(!st.fresh||isNew(p))&&(!st.mine||myMatch(p).length>0)&&(st.meister!=='1'||(!!msOf(p.org)&&(!st.msorg||msOf(p.org).n===st.msorg)))&&(st.status==='open'?isOpen(p):!isOpen(p))&&allIn(p,st.q)&&(!st.act.length||st.act.some(k=>allIn(p,k)))&&(!st.org||p.org===st.org)&&(st.job==='전체'||p.jobs.includes(st.job))&&(st.edu==='전체'||p.edu.includes(st.edu))&&(st.hire==='전체'||p.hire.includes(st.hire));
+const match=p=>(!st.fresh||isNew(p))&&(!st.mine||myMatch(p).length>0)&&(st.meister!=='1'||(p.demo&&!st.msorg)||(!!msOf(p.org)&&(!st.msorg||msOf(p.org).n===st.msorg)))&&(st.status==='open'?isOpen(p):!isOpen(p))&&allIn(p,st.q)&&(!st.act.length||st.act.some(k=>allIn(p,k)))&&(!st.org||p.org===st.org)&&(st.job==='전체'||p.jobs.includes(st.job))&&(st.edu==='전체'||p.edu.includes(st.edu))&&(st.hire==='전체'||p.hire.includes(st.hire));
 const sorted=l=>l.sort(st.sort==='latest'?(a,b)=>b.start-a.start||b.id-a.id:(a,b)=>st.status==='open'?a.end-b.end||b.id-a.id:b.end-a.end);
 
 /* 질문·답변 */
@@ -553,7 +553,7 @@ function render(){
   $('chipBar').hidden=qna;$('listArea').hidden=qna;$('qa').hidden=!qna;
   /* 기업별 공고 수(지금 켜 둔 조건 그대로): 진행 중이 있으면 파란색, 마감 공고만 있으면 보라색 */
   const cntO=new Map(),cntC=new Map();
-  if(st.meister==='1'&&!qna){const ko=st.msorg,ks=st.status;st.msorg='';for(const [k,m] of [['open',cntO],['closed',cntC]]){st.status=k;for(const p of data)if(match(p)){const n=msOf(p.org).n;m.set(n,(m.get(n)||0)+1)}}st.status=ks;st.msorg=(ks==='open'?cntO:cntC).has(ko)?ko:''}
+  if(st.meister==='1'&&!qna){const ko=st.msorg,ks=st.status;st.msorg='';for(const [k,m] of [['open',cntO],['closed',cntC]]){st.status=k;for(const p of data)if(!p.demo&&match(p)){const n=msOf(p.org).n;m.set(n,(m.get(n)||0)+1)}}st.status=ks;st.msorg=(ks==='open'?cntO:cntC).has(ko)?ko:''}
   const conds=[st.fresh?'새 공고(어제·오늘 등록)':'',st.meister==='1'?(st.msorg||'마이스터고 기업'):'',st.q.trim(),...st.act,st.org,...['job','edu','hire'].filter(k=>st[k]!=='전체').map(k=>st[k])].filter(Boolean);
   $('sum').innerHTML=conds.length?`<b>${esc(conds.join(' · '))}</b>`:'기관명 또는 직무를 검색해보세요!';
   if(qna){renderQ();return}
@@ -563,7 +563,7 @@ function render(){
   $('chips').innerHTML=QUICK.slice(0,3).map(qb).join('')
    +`<button type="button" class="chip mine" id="specB">${ic('plus')}내 스펙 ${hasSpec()?specN():''}</button><button type="button" class="chip mine" id="mineB" aria-pressed="${st.mine}">내 가점 있는 공고</button>`+QUICK.slice(3).map(qb).join('')+`<button type="button" class="chip sel" id="sortR">${ic('sort')}${st.sort==='latest'?'최신 등록순':'마감 임박순'}</button>`;
   $('chips').scrollLeft=sx;requestAnimationFrame(chipNav);
-  const list=sorted(data.filter(match));
+  const list=sorted(data.filter(match)).sort((a,b)=>b.demo-a.demo);
   if(st.meister==='1'){const more=!!(st.fresh||st.mine||st.q||st.act.length||st.org||st.job!=='전체'||st.edu!=='전체'||st.hire!=='전체');const opn=st.status==='open',pick=st.msorg,oth=pick?(opn?cntC:cntO).get(pick)||0:0;
     const chip=([n,r])=>{const t=esc(n)+(r?' (학교장 추천)':''),o=cntO.get(n)||0,c=cntC.get(n)||0;if(!o&&!c)return `<span>${t}</span>`;const to=opn?(o?'open':'closed'):(c?'closed':'open'),on=pick===n;return `<button type="button" class="${to==='open'?'on':'cl'}${on?' pick':''}" data-msorg="${esc(n)}" data-to="${to}" aria-pressed="${on}">${t} ${to==='open'?o:'마감 '+c}${on?' ✕':''}</button>`};
     $('msNote').innerHTML=`<div class="ms"><b>자동화설비 마이스터고 대상 ${MEISTER.length}곳</b> · ${!cntO.size&&!cntC.size?(more?'지금 고른 조건에 맞는 공고가 있는 기업이 없어요. 다른 필터를 꺼 보세요.':'지금 공고가 있는 기업이 없어요.'):`<i class="k on"></i>파란색은 진행 중 공고, <i class="k cl"></i>보라색은 최근 마감된 공고가 있는 곳이에요. 누르면 그 기업 공고만 보여요.${more?' (지금 고른 조건 기준)':''}`} ${MEISTER.map(chip).join('')}${oth?`<button type="button" class="${opn?'cl':'on'} oth" data-msorg="${esc(pick)}" data-to="${opn?'closed':'open'}" data-go="1">${esc(pick)} ${opn?'마감 공고':'진행 중 공고'} ${oth}건 보기 ›</button>`:''}<small style="width:100%;color:#8fa3c8">${LOCAL.join('·')}은(는) 지방공기업이라 이 채용 정보(잡알리오)에 올라오지 않아요. 기관 홈페이지에서 확인하세요.</small></div>`}else $('msNote').innerHTML='';
@@ -591,7 +591,7 @@ function rbox(p){const r=p.rq||(p.cv&&p.cv.req)||(p.ai&&p.ai.req&&p.ai.req.lengt
   return `<div class="gbox" style="background:#f4f7fc;border-color:#d5def0"><h3>필수 자격요건</h3><ul style="color:var(--ink)">${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
 function cbox(p){
   const rows=certRows(p),cv=p.cv&&!p.cv.unread?p.cv:null;
-  const src=cv?'<span class="tg me">Claude가 공고문 확인</span>':p.ai&&p.ai.certs?'<span class="tg gp">Gemini 정리</span>':'<span class="tg">요약 글에서 찾음</span>';
+  const src=p.demo?'<span class="tg">시연용 예시</span>':cv?'<span class="tg me">Claude가 공고문 확인</span>':p.ai&&p.ai.certs?'<span class="tg gp">Gemini 정리</span>':'<span class="tg">요약 글에서 찾음</span>';
   if(p.cv&&p.cv.unread&&!rows.length)return `<div class="cbox"><h3>자격증 가점</h3><p class="hint" style="margin:0">첨부 공고문을 자동으로 읽지 못했어요(그림 파일 등). 원문 공고문에서 확인해 주세요.</p></div>`;
   const mx=cv&&cv.max?cv.max:p.ai&&p.ai.certMax?p.ai.certMax:rows.length?(best(rows)?`${best(rows).v}${best(rows).u}`:'점수 미기재'):'가점 없음';
   const T=TARGETS.map(t=>({t,b:rows.length?forT(rows,t):null})),hit=T.filter(x=>x.b).length;
@@ -666,9 +666,9 @@ function openDet(id){
   const src=srcOf(p);
   $('det').innerHTML=`<div class="sh">${logo(p.org,p.code)}<div><span class="tg ${isOpen(p)?'hs':''}">${isOpen(p)?'진행 중 · '+dday(p):'마감'}</span><h2>${esc(p.title)}</h2></div><button type="button" class="x" data-close aria-label="닫기">×</button></div>
   <dl class="info"><dt>기관</dt><dd>${esc(p.org)}</dd><dt>접수 기간</dt><dd>${fmt(p.start)} ~ ${fmt(p.end)}</dd><dt>직무</dt><dd>${esc(p.jobs.join(', ')||'기타')}</dd>${p.dis?'<dt>지원 대상</dt><dd><span class="tg dis">장애인 전형</span> 등록 장애인만 지원할 수 있어요.</dd>':''}<dt>학력</dt><dd><span class="tg e-${p.ed.k}">${EDN[p.ed.k]}</span> ${esc(p.ed.w||(p.ed.k==='any'?'학력 제한이 없어 고졸도 지원할 수 있어요. 고졸 전형은 아니에요.':p.eduRaw.join(', ')))}</dd><dt>고용형태</dt><dd>${esc(p.hire.join(', '))}</dd><dt>채용</dt><dd>${esc(p.kind)}${p.n?' · '+p.n+'명':''}</dd><dt>근무지</dt><dd>${esc(p.region)}</dd></dl>
-  ${rbox(p)}${gbox(p)}${cbox(p)}${p.ai?aiStatic(p):sampleFn?`<div class="aibox"><h3>AI 공고 정리</h3><div id="aiOut" class="ai"><p class="hint" style="margin:0 0 10px">지원 자격, 받을 수 있는 가점, 준비 서류, 전형 단계를 한눈에 정리해요.</p><button type="button" class="aibtn" id="aiB" data-ai="${p.id}">AI로 정리하기</button></div></div>`:''}<div class="dfoot"><div class="qrc" id="qrc"></div><p>휴대폰 카메라로 찍으면<br>${src.none?'이 공고의 잡알리오 페이지가 열려요.<br><small>회사가 채용 화면 주소를 적지 않은 공고예요.</small>':src.find?'회사 채용 화면이 열려요.<br><small>거기서 이 공고 제목을 찾아 주세요.</small>':'회사 채용 화면이 열려요.'}</p><div class="dbt">${src.none?'':`<a class="go" href="${esc(src.main)}" target="_blank" rel="noopener">원문 공고 열기 ${ic('right')}</a>`}<a class="${src.none?'go':'sub2'}" href="${esc(alioUrl(p.id))}" target="_blank" rel="noopener">잡알리오에서 보기${src.none?' '+ic('right'):''}</a></div></div>`;
+  ${p.demo?'<div class="gbox"><b>시연용으로 만든 가짜 공고예요.</b> 실제로 지원할 수 없어요.</div>':''}${rbox(p)}${p.demo?'':gbox(p)}${cbox(p)}${p.ai?aiStatic(p):sampleFn?`<div class="aibox"><h3>AI 공고 정리</h3><div id="aiOut" class="ai"><p class="hint" style="margin:0 0 10px">지원 자격, 받을 수 있는 가점, 준비 서류, 전형 단계를 한눈에 정리해요.</p><button type="button" class="aibtn" id="aiB" data-ai="${p.id}">AI로 정리하기</button></div></div>`:''}${p.demo?'':`<div class="dfoot"><div class="qrc" id="qrc"></div><p>휴대폰 카메라로 찍으면<br>${src.none?'이 공고의 잡알리오 페이지가 열려요.<br><small>회사가 채용 화면 주소를 적지 않은 공고예요.</small>':src.find?'회사 채용 화면이 열려요.<br><small>거기서 이 공고 제목을 찾아 주세요.</small>':'회사 채용 화면이 열려요.'}</p><div class="dbt">${src.none?'':`<a class="go" href="${esc(src.main)}" target="_blank" rel="noopener">원문 공고 열기 ${ic('right')}</a>`}<a class="${src.none?'go':'sub2'}" href="${esc(alioUrl(p.id))}" target="_blank" rel="noopener">잡알리오에서 보기${src.none?' '+ic('right'):''}</a></div></div>`}`;
   $('detOv').hidden=false;
-  if(window.QRCode){try{new QRCode($('qrc'),{text:src.main,width:216,height:216,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+  if(window.QRCode&&$('qrc')){try{new QRCode($('qrc'),{text:src.main,width:216,height:216,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
   $('det').querySelector('.x').focus();
 }
 const closeAll=()=>{$('infOv').hidden=true;$('imgOv').hidden=true;$('detOv').hidden=true;$('srOv').hidden=true;$('spOv').hidden=true};
@@ -742,10 +742,13 @@ function extras(){
   $('og').innerHTML=top.map(([o,n])=>`<button type="button" data-org="${esc(o)}">${logo(o,(data.find(p=>p.org===o)||{}).code)}<span>${n}건</span></button>`).join('');
 }
 
+/* 시연 모드(demo.js): 켠 기기에만 가짜 공고 하나를 끼워 넣음 */
+function withDemo(){data=data.filter(p=>!p.demo);const d=window.__jbDemoItem&&window.__jbDemoItem();if(d)data.unshift(build(d))}
+window.__jbDemoSync=()=>{if(!data.length)return;const n=data.length;withDemo();if(n!==data.length){render();extras()}if(!deepLinkOpened&&initialJobId){const t=data.find(p=>p.demo&&String(p.id)===initialJobId);if(t){deepLinkOpened=true;openDet(t.id)}}};
 const initialJobId=new URLSearchParams(location.search).get('job');let deepLinkOpened=false;
 async function load(){const day=+today;today.setTime(Date.now());today.setHours(0,0,0,0);if(+today!==day){render();extras()}/* 날짜가 바뀌면 마감 공고를 바로 내림 */
   try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
-    if(j.updated===UPDATED)return;UPDATED=j.updated;data=j.items.map(build);
+    if(j.updated===UPDATED)return;UPDATED=j.updated;data=j.items.map(build);withDemo();
     $('dataNote').textContent=`청년일자리 채용정보 API · 최근 갱신 ${j.updated}. ${QA_API?'질문·답변은 모든 기기에서 같이 봐요.':'질문·답변은 이 기기에만 저장됩니다.'}`;
     render();extras();
     if(!deepLinkOpened&&initialJobId){const target=data.find(p=>String(p.id)===initialJobId);if(target){deepLinkOpened=true;openDet(target.id)}}
@@ -763,5 +766,6 @@ fetch('logos/index.json?v=20261221').then(r=>r.ok?r.json():[]).then(a=>{if(Array
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script src="notifications.js?v=20261228b"></script>
+<script src="demo.js?v=20261229"></script>
 </body>
 </html>
