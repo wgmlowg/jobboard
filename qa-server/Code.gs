@@ -96,9 +96,10 @@ function doPost(e) {
       if (!text && !imgs.length) return out_({ ok: false, error: 'empty' });
       const id = Utilities.getUuid();
       const key = /^[0-9a-f]{32}$/.test(String(b.key || '')) ? hash_(b.key) : '';
-      // 글이 수식(=, +, -, @)으로 시작해도 글자 그대로 저장
+      // 앞에 '를 붙여 =로 시작하는 글도 수식이 아니라 글자 그대로 저장 (읽을 때는 '가 빠짐)
+      const T = v => "'" + v;
       const row = s.getLastRow() + 1;
-      s.getRange(row, 1, 1, HEAD.length).setNumberFormat('@').setValues([[id, parent, name, text || '(사진)', JSON.stringify(imgs), String(Date.now()), '', teacher ? '1' : '', key]]);
+      s.getRange(row, 1, 1, HEAD.length).setValues([[id, parent, T(name), T(text || '(사진)'), JSON.stringify(imgs), Date.now(), '', teacher ? '1' : '', key]]);
       return out_({ ok: true, id: id });
     }
     if (b.op === 'del') {
