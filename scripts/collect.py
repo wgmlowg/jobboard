@@ -416,6 +416,25 @@ def merge_edu(items):
             it["ed"] = {"k": names[a["edu"]], "w": a.get("eduWhy") or ""}
 
 
+def merge_links(items):
+    """회사 첫 화면만 적힌 공고는 회사의 채용공고 화면(site/links.json)으로 바꿈"""
+    try:
+        with open(os.path.join(os.path.dirname(OUT), "links.json"), encoding="utf-8") as f:
+            lk = json.load(f)
+    except FileNotFoundError:
+        return
+    for it in items:
+        one = lk.get("id", {}).get(str(it.get("id")))
+        if one:
+            it["url"], it["lk"] = one, "post"
+            continue
+        # 도메인만 있는 주소(회사 첫 화면)일 때만 바꿈
+        if re.fullmatch(r"(https?://)?[\w-]+(\.[\w-]+)+(:\d+)?/*", (it.get("url") or "").strip()):
+            org = re.sub(r"\(.*?\)|\s", "", it.get("org") or "")
+            if lk.get("org", {}).get(org):
+                it["url"], it["lk"] = lk["org"][org], "list"
+
+
 def merge_cv(items):
     """Claude가 공고문을 직접 읽고 확인한 내용(site/cv.json)이 있으면 붙임"""
     try:
@@ -446,6 +465,7 @@ def keep_old(why):
         except Exception:
             sys.exit("직전 데이터도 없어서 배포를 멈춥니다.")
     merge_cv(old["items"])
+    merge_links(old["items"])
     merge_edu(old["items"])
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(old, f, ensure_ascii=False, separators=(",", ":"))
@@ -488,6 +508,7 @@ def main():
     items.extend(kept)
     print(f"마감 공고 {len(kept)}건을 마감 탭에 남김 (최근 {CLOSED_DAYS}일)")
     merge_cv(items)
+    merge_links(items)
     merge_edu(items)
     for it in items:
         it.pop("_raw", None)

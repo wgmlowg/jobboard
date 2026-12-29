@@ -1,0 +1,36 @@
+{
+ "_about": "기관이 잡알리오에 회사 첫 화면만 적어 둔 공고를 회사의 채용공고 화면으로 바꿔 주는 주소. id: 공고 하나의 화면, org: 그 기관의 채용공고 목록. 2026-12-29 직접 열어 확인.",
+ "id": {
+  "308415": "https://www.kohom.or.kr/web/mainComm/HM005008005.do?mode=view&rnm_idx=969",
+  "308417": "https://www.kohom.or.kr/web/mainComm/HM005008005.do?mode=view&rnm_idx=968",
+  "308416": "https://www.kohom.or.kr/web/mainComm/HM005008005.do?mode=view&rnm_idx=967",
+  "308355": "https://www.kohom.or.kr/web/mainComm/HM005008005.do?mode=view&rnm_idx=966",
+  "308421": "https://www.kohom.or.kr/web/mainComm/HM005008005.do?mode=view&rnm_idx=965",
+  "308422": "https://www.kohom.or.kr/web/mainComm/HM005008005.do?mode=view&rnm_idx=964",
+  "308213": "https://www.warmemo.or.kr:8443/Home/H40000/H40200/H40202/boardView?board_key=5694",
+  "308182": "https://www.fipa.or.kr/fipa/bbs/i-168/detail.do?ntt_sn=9214",
+  "308433": "https://www.knudh.kr/main/contents.do?proc_type=view&a_num=10362464&b_num=2323",
+  "308103": "https://www.ksif.or.kr/cop/bbs/selectBoardArticle.do?nttId=9220000008446&bbsId=BBSMSTR_000000000001&pageIndex=1&menuNo=30101710",
+  "308365": "https://k-water.recruiter.co.kr/career/jobs/138483",
+  "308367": "https://k-water.recruiter.co.kr/career/jobs/138446",
+  "308366": "https://k-water.recruiter.co.kr/career/jobs/138417",
+  "308333": "https://k-water.recruiter.co.kr/career/jobs/138376",
+  "308369": "https://k-water.recruiter.co.kr/career/jobs/138374",
+  "308335": "https://k-water.recruiter.co.kr/career/jobs/138361",
+  "308331": "https://k-water.recruiter.co.kr/career/jobs/138329",
+  "308364": "https://k-water.recruiter.co.kr/career/jobs/138326",
+  "308323": "https://k-water.recruiter.co.kr/career/jobs/138311",
+  "308322": "https://k-water.recruiter.co.kr/career/jobs/138280"
+ },
+ "org": {
+  "한전KPS": "https://www.kps.co.kr/web/company/recruit/posting/rolling.do",
+  "주택관리공단": "https://www.kohom.or.kr/web/mainComm/HM005008005.do",
+  "한국도로공사": "https://www.ex.co.kr/portal/biz/bbs/layout1/selectBoardList.do?bbsId=BBSMSTR_000000000211",
+  "한국수자원공사": "https://k-water.recruiter.co.kr/career/job",
+  "우체국물류지원단": "https://www.pola.or.kr/web/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_000000000029",
+  "전쟁기념사업회": "https://www.warmemo.or.kr:8443/Home/H40000/H40200/H40202/boardList",
+  "한국어촌어항공단": "https://www.fipa.or.kr/fipa/bbs/i-168/list.do",
+  "경북대학교치과병원": "https://www.knudh.kr/main/contents.do?a_num=10362464",
+  "세종학당재단": "https://www.ksif.or.kr/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_000000000001&menuNo=30101700"
+ }
+}
