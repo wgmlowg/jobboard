@@ -227,11 +227,16 @@ textarea{min-height:96px;resize:none}
 .th{position:relative;width:96px;height:96px;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding:0;background:#eef2f8}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .del{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #e3c4c6;background:#fff;color:var(--red);font-weight:700;font-size:13px;margin-left:6px}
+.phr .ph{flex:none;white-space:nowrap}.qbt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.tb{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfd9ea;background:#fff;color:#2b4570;font-weight:700;font-size:14px}.tb.on{background:#e7f7ee;border-color:#7fd1a6;color:#0b7a46}
+.tmk{display:inline-block;background:#e7f7ee;color:#0b7a46;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}.ans.tc{border-left:4px solid #2fae73}
+.fl{background:none;border:0;padding:8px 2px;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
+.doc h3{font-size:17px;margin:18px 0 6px}.doc p,.doc li{font-size:15.5px;line-height:1.65;margin:4px 0}.doc ul{padding-left:20px;margin:4px 0}
+.pwi{-webkit-text-security:disc;width:100%}
 .del.on{background:var(--red);color:#fff;border-color:var(--red)}
 .th .rm{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-weight:700}
 </style>
   <div class="qa" id="qa" hidden>
-    <div class="qbox"><div class="qh"><b>질문 <span id="qn"></span>개 <small id="qsync" style="font-weight:500;color:var(--sub);font-size:13px"></small></b><button type="button" class="go" id="ask">+ 질문하기</button></div><div id="qlist"></div></div>
+    <div class="qbox"><div class="qh"><b>질문 <span id="qn"></span>개 <small id="qsync" style="font-weight:500;color:var(--sub);font-size:13px"></small></b><span class="qbt"><button type="button" class="tb" id="tchB">선생님 로그인</button><button type="button" class="go" id="ask">+ 질문하기</button></span></div><div id="qlist"></div></div>
     <div class="qbox qd" id="qd" aria-live="polite"></div>
   </div>
   <p class="note" id="dataNote">공고를 불러오는 중…</p>
@@ -280,7 +285,7 @@ footer span:last-child{margin-left:auto}
       <button type="button" class="go" id="goQ">질문·답변 가기 <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     </section>
   </div>
-  <footer><b>취업하잡</b><span>이용안내</span><span>개인정보처리방침</span><span>데이터 출처: 재정경제부 청년일자리 Open API</span><span>© 2026 취업하잡</span></footer>
+  <footer><b>취업하잡</b><button type="button" class="fl" data-info="use">이용안내</button><button type="button" class="fl" data-info="priv">개인정보처리방침</button><span>데이터 출처: 재정경제부 청년일자리 Open API</span><span>© 2026 취업하잡</span></footer>
 </div>
 
 <style>
@@ -322,6 +327,32 @@ dl.info dt{font-weight:700;color:var(--sub)}dl.info dd{margin:0;font-weight:500}
   <div class="fg" id="fg"></div>
   <div class="fg"><h3>저장한 키워드</h3><div class="row" id="kws"></div></div>
   <div class="sfoot"><button type="button" class="sec" id="clr">초기화</button><button type="button" class="go" id="done">공고 보기</button></div>
+</div></div>
+
+<div class="ov" id="tchOv" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="선생님 로그인" style="max-width:460px">
+  <div class="sh"><h2>선생님 로그인</h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
+  <p class="hint" style="margin-top:0">로그인하면 답변에 <b>✔ 선생님</b> 표시가 붙고, 모든 글을 지울 수 있어요. 5분 동안 안 만지면 저절로 로그아웃돼요.</p>
+  <form id="tchF"><input class="in pwi" id="tchPw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="비밀번호" aria-label="선생님 비밀번호"><p class="hint" id="tchM" role="status" style="color:var(--red);min-height:22px"></p><div class="sfoot"><button type="submit" class="go" id="tchGo">로그인</button></div></form>
+</div></div>
+
+<div class="ov" id="infOv" hidden><div class="sheet doc" role="dialog" aria-modal="true" aria-labelledby="infT">
+  <div class="sh"><h2 id="infT"></h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
+  <div id="infUse" hidden>
+   <p><b>취업하잡</b>은 공공기관 채용공고를 모아서 보여주는 광주자동화설비마이스터고 취업지원부 게시판이에요.</p>
+   <h3>공고 찾기</h3><ul><li>위쪽 버튼(자동화설비 마이스터고, 정규직, 전기직 등)을 누르면 맞는 공고만 나와요. 옆으로 밀면 더 있어요.</li><li>자동화설비 마이스터고 목록에서 <b>파란색</b>은 진행 중, <b>보라색</b>은 최근 마감된 공고가 있는 곳이에요.</li><li>공고 정보는 보통 1시간 안팎으로 새로 받아와요. 마감 공고는 14일 동안 남아 있어요.</li></ul>
+   <h3>학력 표시</h3><ul><li><b>고졸 가능</b>: 공고에 고졸이 적혀 있어요. <b>학력무관</b>: 학력 제한이 없어요.</li><li><b>대졸수준·경력·자격 필요</b>: 바로 지원하기 어려울 수 있으니 이유를 확인하세요.</li></ul>
+   <h3>내 스펙과 가점</h3><ul><li><b>내 스펙</b>에서 자격증을 고르면 공고마다 받을 수 있는 가점을 보여줘요. 다 쓰면 왼쪽 위 로고를 눌러 지워 주세요.</li><li>필수 자격과 가점은 AI가 공고문을 정리한 내용이 많아서 <b>틀릴 수 있어요. 지원하기 전에 꼭 원문 공고문을 확인하세요.</b></li></ul>
+   <h3>질문·답변</h3><ul><li>누구나 질문하고 답할 수 있어요. <b>✔ 선생님</b> 표시는 비밀번호로 확인된 선생님 글에만 붙어요.</li><li>방금 쓴 글은 직접 지울 수 있어요. 그 뒤에는 선생님께 말씀하세요.</li></ul>
+   <h3>출처</h3><p>재정경제부 청년일자리(잡알리오) Open API. 지방공기업 공고는 올라오지 않아요.</p>
+  </div>
+  <div id="infPriv" hidden>
+   <p>취업하잡은 회원가입이 없고, 꼭 필요한 정보만 다뤄요.</p>
+   <h3>1. 어떤 정보를 왜 저장하나요</h3><ul><li><b>질문·답변</b>: 적은 이름(안 적으면 '익명'), 글, 사진, 올린 시각. 질문과 답변을 보여주는 데만 써요.</li><li><b>알림 받기를 켠 경우</b>: 알림을 보낼 기기 주소(토큰), 이름 없는 임의 번호, 모바일·PC 구분. 새 공고 알림을 보내는 데만 써요.</li><li><b>내 스펙</b>: 서버로 보내지 않아요. 화면에만 있다가 새로고침하면 사라져요.</li><li><b>관심 키워드</b>: 쓰는 기기에만 저장돼요. 검색 화면에서 지울 수 있어요.</li></ul>
+   <h3>2. 어디에 저장하고 누가 볼 수 있나요</h3><ul><li>질문·답변은 취업지원부가 관리하는 구글 시트와 구글 드라이브에, 알림 정보는 구글 Firebase에 저장돼요. 사이트는 GitHub에서 열려요. 이 회사들의 서버는 외국에 있을 수 있고, 접속할 때 IP 주소 같은 접속 기록이 그 회사에 남을 수 있어요.</li><li><b>질문·답변의 이름, 글, 사진은 누구나 볼 수 있어요.</b> 개인정보는 올리지 마세요.</li><li>모은 정보를 광고에 쓰거나 팔지 않아요.</li></ul>
+   <h3>3. 언제까지 보관하고 어떻게 지우나요</h3><ul><li>질문·답변은 글쓴 사람이나 선생님이 지울 때까지 보관해요. 지우면 이름과 글은 사이트와 구글 시트에서 바로 지워지고(시트 수정 기록에는 남을 수 있는데 관리하는 사람만 볼 수 있어요), 사진은 공유가 끊긴 뒤 구글 드라이브 휴지통에서 30일 안에 완전히 삭제돼요.</li><li>알림은 브라우저의 사이트 설정에서 끌 수 있어요. 꺼진 기기의 알림 주소는 다음에 알림을 보낼 때 지워져요.</li></ul>
+   <h3>4. 보거나 지우고 싶을 때</h3><p>내 정보가 올라와 있거나 지우고 싶으면 <b>학교 취업지원부 선생님</b>께 말씀하세요. 확인하고 지워 드려요.</p>
+   <p class="hint">시행일 2026년 12월 29일</p>
+  </div>
 </div></div>
 
 <div class="ov" id="spOv" hidden><div class="sheet spec" role="dialog" aria-modal="true" aria-label="내 스펙">
@@ -480,18 +511,25 @@ let qs=[
  {id:3,text:'마감 전에 서류를 미리 준비하려면 무엇부터 해야 하나요?',name:'익명',at:nowT-2*H,a:[]}
 ];
 try{const r=JSON.parse(localStorage.getItem(QKEY)||'null');if(Array.isArray(r))qs=r}catch(e){}
-let myName='';try{myName=localStorage.getItem(NKEY)||''}catch(e){}
+let myName='';try{localStorage.removeItem(NKEY)}catch(e){}   // 이름은 기기에 남기지 않음
 /* 질문·답변 공용 저장소(구글 Apps Script). config.js 의 qaApi 가 있으면 모든 기기가 같이 봄 */
 const QA_API=(()=>{const u=(window.JB_CONFIG&&JB_CONFIG.qaApi)||'';return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)?u:''})();
 let qaState=QA_API?'loading':'local',qaBusy=false;
 if(QA_API)qs=[];
 async function qaCall(body){const r=await fetch(QA_API,body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{cache:'no-store'});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');return j}
 async function loadQ(){if(!QA_API)return;try{const j=await qaCall();qs=(j.qs||[]).map(q=>({...q,a:q.a||[]}));qaState='ok'}catch(e){qaState='err'}if(st.status==='qna'&&st.qmode!=='ask')renderQ();$('cQ').textContent=qs.length}
-const saveQ=()=>{try{localStorage.setItem(QKEY,JSON.stringify(qs));localStorage.setItem(NKEY,myName);return true}catch(e){return false}};
+const saveQ=()=>{try{localStorage.setItem(QKEY,JSON.stringify(qs));return true}catch(e){return false}};
 const ft=t=>{const d=new Date(t);return `${d.getMonth()+1}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 
 let pend=[],delArm='';
-const delB=k=>`<button type="button" class="del${delArm===k?' on':''}" data-del="${k}">${delArm===k?'한 번 더 누르면 삭제':'삭제'}</button>`;
+/* 삭제는 선생님(비밀번호 확인) 또는 방금 글을 쓴 사람만. 열쇠는 메모리에만 두어 로고를 누르면 사라짐 */
+let tch='',myKeys={};
+const newKey=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const canDel=id=>!QA_API||!!tch||!!myKeys[id];
+const setT=t=>{tch=t;$('tchB').textContent=t?'선생님 로그아웃':'선생님 로그인';$('tchB').classList.toggle('on',!!t);if(t&&!myName)myName='선생님';if(!t&&myName==='선생님')myName='';if(st.status==='qna')renderQ()};
+const tMark=x=>x.t?'<span class="tmk">✔ 선생님</span>':'';
+const PHW='얼굴, 이름, 학번, 성적표, 연락처가 나온 사진은 올리지 마세요. 누구나 볼 수 있어요.';
+const delB=(k,id)=>!canDel(id)?'':`<button type="button" class="del${delArm===k?' on':''}" data-del="${k}">${delArm===k?'한 번 더 누르면 삭제':'삭제'}</button>`;
 const okImg=u=>typeof u==='string'&&(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)||/^https:\/\/drive\.google\.com\/thumbnail\?id=[\w-]+&sz=w\d+$/.test(u));
 const imgs=a=>(a||[]).filter(okImg).length?`<div class="pv">${a.filter(okImg).map(u=>`<button type="button" class="th" data-img="1"><img src="${u}" alt="첨부 사진"></button>`).join('')}</div>`:'';
 const shrink=f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1000,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(f)});
@@ -504,9 +542,12 @@ function renderQ(){
   $('qlist').innerHTML=list.map(q=>`<button type="button" class="qrow" data-q="${q.id}" aria-current="${String(q.id)===String(st.qsel)&&st.qmode!=='ask'}"><span class="q">Q</span><span><span class="t">${q.imgs&&q.imgs.length?'[사진] ':''}${esc(q.text)}</span><small>${esc(q.name||'익명')} · ${ft(q.at)}</small></span><span class="n ${q.a.length?'':'w'}">${q.a.length?'답변 '+q.a.length:'대기'}</span></button>`).join('')||'<p class="hint" style="padding:16px">아직 질문이 없습니다.</p>';
   const sel=qs.find(q=>String(q.id)===String(st.qsel));
   const nm=`<input class="in" type="text" maxlength="12" placeholder="이름 (선택)" aria-label="이름" value="${esc(myName)}">`;
-  $('qd').innerHTML=st.qmode==='ask'?`<h3>질문하기</h3><form id="qf"><textarea maxlength="300" placeholder="궁금한 것을 적어 주세요" aria-label="질문 내용"></textarea><div class="phr"><label class="ph"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 추가<input type="file" accept="image/*" multiple id="qimg" hidden></label><span class="hint" style="margin:0">최대 3장</span></div><div class="pv" id="pv"></div><div class="qf">${nm}<button type="button" class="sec" id="cancelAsk">취소</button><button type="submit" class="go">올리기</button></div></form><p class="hint">이름·전화번호 같은 개인정보나 얼굴이 나온 사진은 올리지 마세요. 누구나 볼 수 있습니다.</p>`
-   :sel?`<span class="tg ${sel.a.length?'hs':''}">${sel.a.length?'답변 '+sel.a.length+'개':'답변 대기'}</span><h3>${esc(sel.text)}</h3><small>${esc(sel.name||'익명')} · ${ft(sel.at)}</small> ${delB('q')}${imgs(sel.imgs)}${sel.a.map((a,i)=>`<div class="ans"><b>${esc(a.name||'익명')}</b> <small>${ft(a.at)}</small> ${delB('a'+i)}<p>${esc(a.text)}</p>${imgs(a.imgs)}</div>`).join('')}<form id="af"><textarea maxlength="300" placeholder="답변을 적어 주세요" aria-label="답변 내용"></textarea><div class="phr"><label class="ph"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 추가<input type="file" accept="image/*" multiple id="qimg" hidden></label><span class="hint" style="margin:0">최대 3장</span></div><div class="pv" id="pv"></div><div class="qf">${nm}<button type="submit" class="go">답변 달기</button></div></form>`
+  const oldTa=$('qd').querySelector('#af textarea'),draft=oldTa&&$('qd').dataset.q===String(st.qsel)?oldTa.value:'';if(oldTa){const ni=$('qd').querySelector('#af input.in');if(ni&&draft)myName=ni.value}$('qd').dataset.q=String(st.qsel);
+  $('qd').innerHTML=st.qmode==='ask'?`<h3>질문하기</h3><form id="qf"><textarea maxlength="300" placeholder="궁금한 것을 적어 주세요" aria-label="질문 내용"></textarea><div class="phr"><label class="ph"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 추가<input type="file" accept="image/*" multiple id="qimg" hidden></label><span class="hint" style="margin:0">최대 3장 · <b>${PHW}</b></span></div><div class="pv" id="pv"></div><div class="qf">${nm}<button type="button" class="sec" id="cancelAsk">취소</button><button type="submit" class="go">올리기</button></div></form><p class="hint">글에도 이름·전화번호 같은 개인정보는 적지 마세요. 방금 쓴 글은 로고를 누르기 전까지 직접 지울 수 있고, 그 뒤에는 선생님께 지워 달라고 말씀하세요.</p>`
+   :sel?`<span class="tg ${sel.a.length?'hs':''}">${sel.a.length?'답변 '+sel.a.length+'개':'답변 대기'}</span><h3>${esc(sel.text)}</h3><small>${esc(sel.name||'익명')} · ${ft(sel.at)}</small> ${tMark(sel)} ${delB('q',sel.id)}${imgs(sel.imgs)}${sel.a.map((a,i)=>`<div class="ans${a.t?' tc':''}"><b>${esc(a.name||'익명')}</b> ${tMark(a)} <small>${ft(a.at)}</small> ${delB('a'+i,a.id)}<p>${esc(a.text)}</p>${imgs(a.imgs)}</div>`).join('')}<form id="af"><textarea maxlength="300" placeholder="답변을 적어 주세요" aria-label="답변 내용"></textarea><div class="phr"><label class="ph"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 추가<input type="file" accept="image/*" multiple id="qimg" hidden></label><span class="hint" style="margin:0">최대 3장 · <b>${PHW}</b></span></div><div class="pv" id="pv"></div><div class="qf">${nm}<button type="submit" class="go">답변 달기</button></div></form>`
    :'<p class="hint">왼쪽에서 질문을 누르세요.</p>';
+  if(draft&&$('qd').querySelector('#af textarea'))$('qd').querySelector('#af textarea').value=draft;
+  if(pend.length)showPend();
 }
 
 const card=p=>{const d=days(p);return `<div class="card"><button type="button" data-id="${p.id}" style="display:contents" aria-label="${esc(p.org)} 공고 열기">${logo(p.org,p.code)}<span><b class="on">${esc(p.org)}</b><span class="tt">${esc(p.title)}</span>${isNew(p)?'<span class="tg nw">새 공고</span>':''}${(m=>m?`<span class="tg ms2">마이스터고${m.r?' · 학교장 추천':''}</span>`:'')(msOf(p.org))}<span class="tg e-${p.ed.k}">${EDN[p.ed.k]}</span>${hasSpec()?myTag(p):p.gTags.length?`<span class="tg gp">가점 ${p.gTags.length}</span>`:''}${[...p.jobs.slice(0,2),...p.hire.slice(0,1)].map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</span></button><span class="side"><span class="due">${ic('cal')}<span>~ ${fmt(p.end)}<small class="${d<=3&&d>=0?'soon':''}">${dday(p)}${p.region?' · '+esc(p.region):''}</small></span></span><button type="button" class="go" data-id="${p.id}">공고 보기 ${ic('right')}</button></span></div>`};
@@ -636,7 +677,7 @@ function openDet(id){
   if(p.url&&window.QRCode){try{new QRCode($('qrc'),{text:p.url,width:216,height:216,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
   $('det').querySelector('.x').focus();
 }
-const closeAll=()=>{$('imgOv').hidden=true;$('detOv').hidden=true;$('srOv').hidden=true;$('spOv').hidden=true};
+const closeAll=()=>{$('tchOv').hidden=true;$('infOv').hidden=true;$('imgOv').hidden=true;$('detOv').hidden=true;$('srOv').hidden=true;$('spOv').hidden=true};
 
 /* 이벤트 */
 document.body.addEventListener('click',e=>{
@@ -681,10 +722,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 $('qd').addEventListener('change',async e=>{if(e.target.id!=='qimg')return;for(const f of [...e.target.files].slice(0,3-pend.length)){if(!/^image\//.test(f.type))continue;const u=await shrink(f);if(u&&okImg(u))pend.push(u)}e.target.value='';showPend()});
 $('qd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.del){e.stopPropagation();const k=b.dataset.del;if(delArm!==k){delArm=k;renderQ();clearTimeout(window.__da);window.__da=setTimeout(()=>{delArm='';renderQ()},4000);return}
-    delArm='';const q=qs.find(x=>String(x.id)===String(st.qsel));if(!q)return;if(QA_API){const id=k==='q'?q.id:(q.a[+k.slice(1)]||{}).id;if(!id||qaBusy)return;qaBusy=true;qaCall({op:'del',id}).then(()=>{if(k==='q')st.qsel=null;return loadQ()}).catch(()=>alertQ('삭제하지 못했어요. 잠시 후 다시 눌러 주세요.')).finally(()=>{qaBusy=false});return}if(k==='q'){qs=qs.filter(x=>x!==q);st.qsel=null}else q.a.splice(+k.slice(1),1);saveQ();render();return}if(b.dataset.rmimg!==undefined){e.stopPropagation();pend.splice(+b.dataset.rmimg,1);showPend()}else if(b.dataset.img){e.stopPropagation();const src=b.querySelector('img').src;$('imgBig').src=src;$('imgOv').hidden=false}});
-$('qd').addEventListener('submit',e=>{e.preventDefault();const f=e.target,ta=f.querySelector('textarea'),t=ta.value.trim(),nm=f.querySelector('input.in').value.trim().slice(0,12);if(!t&&!pend.length){ta.focus();return}const im=pend.slice();myName=nm;try{localStorage.setItem(NKEY,myName)}catch(e){}
+    delArm='';const q=qs.find(x=>String(x.id)===String(st.qsel));if(!q)return;if(QA_API){const id=k==='q'?q.id:(q.a[+k.slice(1)]||{}).id;if(!id||qaBusy)return;qaBusy=true;qaCall({op:'del',id,...(myKeys[id]?{key:myKeys[id]}:{}),...(tch?{tok:tch}:{})}).then(()=>{delete myKeys[id];if(k==='q')st.qsel=null;return loadQ()}).catch(e=>{if(e.message==='expired'){setT('');alertQ('선생님 로그인 시간이 지났어요. 다시 로그인해 주세요.')}else alertQ(e.message==='not allowed'?'선생님이나 글쓴 사람만 지울 수 있어요.':'삭제하지 못했어요. 잠시 후 다시 눌러 주세요.')}).finally(()=>{qaBusy=false});return}if(k==='q'){qs=qs.filter(x=>x!==q);st.qsel=null}else q.a.splice(+k.slice(1),1);saveQ();render();return}if(b.dataset.rmimg!==undefined){e.stopPropagation();pend.splice(+b.dataset.rmimg,1);showPend()}else if(b.dataset.img){e.stopPropagation();const src=b.querySelector('img').src;$('imgBig').src=src;$('imgOv').hidden=false}});
+$('qd').addEventListener('submit',e=>{e.preventDefault();const f=e.target,ta=f.querySelector('textarea'),t=ta.value.trim(),nm=f.querySelector('input.in').value.trim().slice(0,12);if(!t&&!pend.length){ta.focus();return}const im=pend.slice();myName=nm;
   if(QA_API){if(qaBusy)return;qaBusy=true;const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='올리는 중…';
-    qaCall({op:'add',parent:f.id==='af'?String(st.qsel):'',name:nm||'익명',text:t.slice(0,300),imgs:im}).then(j=>{pend=[];if(f.id==='qf'){st.qsel=j.id;st.qmode='thread'}return loadQ()}).then(()=>render()).catch(()=>{btn.disabled=false;btn.textContent='다시 올리기';alertQ('올리지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}).finally(()=>{qaBusy=false});return}
+    const key=newKey();qaCall({op:'add',parent:f.id==='af'?String(st.qsel):'',name:nm||'익명',text:t.slice(0,300),imgs:im,key,...(tch?{tok:tch}:{})}).then(j=>{myKeys[j.id]=key;pend=[];ta.value='';if(!tch)myName='';if(f.id==='qf'){st.qsel=j.id;st.qmode='thread'}return loadQ()}).then(()=>render()).catch(e=>{btn.disabled=false;btn.textContent='다시 올리기';if(e.message==='expired')setT('');alertQ(e.message==='reserved name'?'"선생님"처럼 선생님으로 보이는 이름은 선생님만 쓸 수 있어요. 다른 이름으로 바꿔 주세요.':e.message==='expired'?'선생님 로그인 시간이 지났어요. 다시 로그인한 뒤 올려 주세요.':'올리지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}).finally(()=>{qaBusy=false});return}
   if(f.id==='qf'){const id=Math.max(0,...qs.map(q=>q.id))+1;qs.push({id,text:t.slice(0,300)||'(사진 질문)',name:nm||'익명',at:Date.now(),a:[],imgs:im});st.qsel=id;st.qmode='thread'}else{const q=qs.find(x=>String(x.id)===String(st.qsel));if(!q)return;q.a.push({name:nm||'익명',text:t.slice(0,300),at:Date.now(),imgs:im})}pend=[];if(!saveQ()){for(const q of qs){q.imgs=[];for(const a of q.a)a.imgs=[]}saveQ();st.qwarn=1}render()});
 
 /* 60초 동안 아무도 안 만지면 첫 화면으로 (저장 키워드는 남김) */
@@ -716,6 +757,12 @@ async function load(){const day=+today;today.setTime(Date.now());today.setHours(
     if(!deepLinkOpened&&initialJobId){const target=data.find(p=>String(p.id)===initialJobId);if(target){deepLinkOpened=true;openDet(target.id)}}
   }catch(e){if(!data.length)$('dataNote').textContent='공고를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'}
 }
+document.addEventListener('click',e=>{const f=e.target.closest('[data-info]');if(f){const u=f.dataset.info==='use';$('infT').textContent=u?'이용안내':'개인정보처리방침';$('infUse').hidden=!u;$('infPriv').hidden=u;$('infOv').hidden=false;$('infOv').querySelector('.sheet').scrollTop=0}});
+$('tchB').addEventListener('click',e=>{e.stopPropagation();if(tch){setT('');return}$('tchPw').value='';$('tchM').textContent=QA_API?'':'공유 저장소가 연결돼 있지 않아요.';$('tchOv').hidden=false;$('tchPw').focus()});
+$('tchF').addEventListener('submit',async e=>{e.preventDefault();const v=$('tchPw').value;if(!v||!QA_API)return;const g=$('tchGo');g.disabled=true;$('tchM').textContent='확인하는 중…';
+  try{const j=await qaCall({op:'login',pw:v});lastAct=Date.now();setT(j.tok);$('tchOv').hidden=true}catch(x){$('tchM').textContent={wrong:'비밀번호가 맞지 않아요.',locked:'여러 번 틀려서 잠겼어요. 10분 뒤에 다시 해 주세요.','no password set':'아직 선생님 비밀번호가 정해지지 않았어요.','unknown op':'서버를 준비하고 있어요. 잠시 후 다시 해 주세요.'}[x.message]||'연결하지 못했어요. 잠시 후 다시 해 주세요.'}
+  $('tchPw').value='';g.disabled=false});
+setInterval(()=>{if(tch&&Date.now()-lastAct>5*60000)setT('')},15000);
 render();load();setInterval(load,10*60000);loadQ();setInterval(()=>{if(!document.hidden&&!(st.status==='qna'&&st.qmode==='ask'))loadQ()},60000);
 fetch('logos/index.json?v=20261221').then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a)){LOGOS=new Set(a.map(String))}else if(a&&typeof a==='object'){LOGOS=new Set((a.codes||[]).map(String));LOGON=a.names||{}}if(LOGOS.size||Object.keys(LOGON).length){render();extras()}}).catch(()=>{});
 }
